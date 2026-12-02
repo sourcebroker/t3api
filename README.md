@@ -8,12 +8,6 @@ REST API for Extbase models. Resources, operations and filters are configured wi
 Configuration options follow [API Platform](https://api-platform.com), responses use [JSON-LD](https://json-ld.org/) /
 [Hydra](https://www.hydra-cg.com/) format.
 
-| TYPO3 | PHP       |
-|-------|-----------|
-| 12.4  | 8.1 - 8.4 |
-| 13.4  | 8.2 - 8.5 |
-| 14    | 8.2 - 8.5 |
-
 ## Features
 
 **Resources and operations**
@@ -111,3 +105,16 @@ Run the Postman tests (full CRUD of news and categories, including image upload)
 ## Development
 
 See https://docs.typo3.org/p/sourcebroker/t3api/main/en-us/Miscellaneous/Development/Index.html
+
+## Version support
+
+| t3api | TYPO3          | PHP       | Support                       |
+|-------|----------------|-----------|-------------------------------|
+| 5.x   | 12.4, 13.4, 14 | 8.1 - 8.5 | Features, bugfixes, security  |
+| 4.x   | 12.4, 13.4     | 8.1 - 8.3 | None                          |
+| 3.x   | 12.4           | 8.1 - 8.3 | None                          |
+| 2.x   | 10.4, 11.5     | 7.2 - 8.1 | None                          |
+| 1.x   | 8.7 - 10.4     | 7.2 - 7.4 | None                          |
+
+Only the latest major version is supported. Versions 4.x and below receive no further releases - 5.x supports all
+TYPO3 versions of 4.x, see the [changelog](Documentation/Miscellaneous/Changelog/Index.rst) for breaking changes.
