@@ -14,7 +14,7 @@ Below is a list of commands that you can use in the development process of ext:t
 .. _development_commands_list_ddev_cache_flush:
 :bash:`ddev cache-flush`
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-This command will run :bash:`typo3 flush:cache` for all active TYPO3
+This command will run :bash:`typo3 cache:flush` for all active TYPO3
 integration testing instances.
 
 
@@ -33,6 +33,7 @@ for testing and linting.
   * :bash:`ci:php:lint`
   * :bash:`ci:php:cs-fixer`
   * :bash:`ci:php:stan`
+  * :bash:`ci:php:rector`
   * :bash:`ci:tests:unit`
   * :bash:`ci:tests:functional`
   * :bash:`ci:tests:postman`
@@ -50,8 +51,9 @@ combination in matrix tests on github actions.
 Examples:
 
 .. code-block:: bash
+
     ddev ci
-    ddev ci 12 8.3 lowest
+    ddev ci 14 8.4 lowest
     ddev ci all
 
 
@@ -70,8 +72,8 @@ need to do changes to database/files and commit this state to git.
 This command is just for that reason.
 
 All TYPO3 testing instances are using the same exported files. This means that
-there is no much difference if you make :bash:`ddev data export 13` or
-:bash:`ddev data export 12`. Important is only that you do export from the
+there is no much difference if you make :bash:`ddev data export 14` or
+:bash:`ddev data export 13`. Important is only that you do export from the
 testing instance you actually modified.
 
 
@@ -86,16 +88,15 @@ watch
     this command will run hot reload for documentation.
 
 ci
-    this command will test if docs are able to  render correctly.
-    Used in :ref:`_development_commands_list_ddev_ci` command.
+    this command will test if docs are able to render correctly.
+    Used in :ref:`development_commands_list_ddev_ci` command.
 
 
 
 .. _development_commands_list_ddev_fix:
 :bash:`ddev fix`
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-This command will run all possible automate fixes. For now it makes
-PHP CS Fixer changes and composer normalisation.
+This command will run all possible automated fixes: Rector, PHP CS Fixer and composer normalization.
 
 
 .. _development_commands_list_ddev_install:
@@ -111,30 +112,51 @@ instances for given t3api version.
 Example:
 
 .. code-block:: bash
+
     ddev install
-    ddev install 12
+    ddev install 14
     ddev install all
 
 
 .. _development_commands_list_ddev_next:
 :bash:`ddev next [major|minor|patch]`
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-This command will help to tag next release of extension.
+This command helps to release the next version of the extension. The default branch can be protected (changes only
+through pull requests), so the version files are changed in a pull request and the command is run twice.
 
-It does several checks. Amongst other it:
+It does several checks first:
 
 1. Checks if you are on default branch.
-2. Checks if you are are up to date with remote default branch.
+2. Checks if you are up to date with remote default branch.
 3. Checks if you do not have any not pushed changes to remote.
 4. Checks validity of last tag.
-5. Increase version in few files:
+5. Checks if the version in :file:`/ext_emconf.php` is the last tag or the next version - otherwise you passed another
+   version type than in the first run.
 
-   * :file:`/ext_emconf.php`
-   * :file:`/Documentation/guides.xml`
+The next version is computed from the last tag, so both runs compute the same version.
 
-After all checks it outputs a command you need to run to push changes and tag to git.
+**First run** updates the version in:
 
-Example output:
+* :file:`/ext_emconf.php`
+* :file:`/composer.json`
+* :file:`/Documentation/guides.xml` (``release`` - full version, ``version`` - major and minor)
+
+and outputs a command which pushes them to a new branch:
 
 .. code-block:: bash
-    git add Documentation/guides.xml ext_emconf.php && git commit -m 'Tag version 3.1.0' && git tag -a '3.1.0' -m 'Version 3.1.0' -s && git push origin main --tags
+
+    zsh -e -c "git switch -c 'version-5.1.0'; git add Documentation/guides.xml ext_emconf.php composer.json; git commit -m 'Tag version 5.1.0'; git push -u origin 'version-5.1.0'"
+
+Open a pull request from this branch to the default branch and merge it.
+
+**Second run** - on the updated default branch (:bash:`git pull`), with the same version type. The version files are up
+to date, so it outputs a command which pushes the tag only:
+
+.. code-block:: bash
+
+    zsh -e -c "git tag -a '5.1.0' -m 'Version 5.1.0' -s; git push origin '5.1.0'"
+
+Pushing the tag starts the release workflow (GitHub release and publishing to TER).
+
+When the version files are already updated in the branch merged to the default branch (e.g. a release branch), the first
+run outputs the tag command right away.

@@ -25,6 +25,8 @@ use TYPO3\CMS\Core\Utility\PathUtility;
 
 class FileUploadService implements SingletonInterface
 {
+    use FileTokenServiceTrait;
+
     public function __construct(
         protected readonly ResourceFactory $resourceFactory,
         protected readonly StorageRepository $storageRepository
@@ -42,7 +44,12 @@ class FileUploadService implements SingletonInterface
 
         $this->verifyFileExtension($uploadSettings, $uploadedFile);
 
-        return $this->getUploadFolder($uploadSettings)
+        $conflictMode = $operation->getUploadSettings()->getConflictMode();
+        if (class_exists(\TYPO3\CMS\Core\Resource\Enum\DuplicationBehavior::class)) {
+            $conflictMode = \TYPO3\CMS\Core\Resource\Enum\DuplicationBehavior::from($conflictMode);
+        }
+
+        $file = $this->getUploadFolder($uploadSettings)
             ->addUploadedFile(
                 [
                     'error' => $uploadedFile->getError(),
@@ -51,8 +58,13 @@ class FileUploadService implements SingletonInterface
                     'tmp_name' => $uploadedFile->getPathname(),
                     'type' => $uploadedFile->getMimeType(),
                 ],
-                $operation->getUploadSettings()->getConflictMode()
+                $conflictMode
             );
+
+        // The response of the upload contains the token required to reference the file
+        $this->getFileTokenService()->grant((int)$file->getProperty('uid'));
+
+        return $file;
     }
 
     /**

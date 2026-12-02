@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Exception;
 
-use GoldSpecDigital\ObjectOrientedOAS\Objects\Response as OpenApiResponse;
 use SourceBroker\T3api\Domain\Model\OperationInterface;
+use SourceBroker\T3api\OpenApi\Objects\Response as OpenApiResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
@@ -14,8 +14,8 @@ class OperationNotAllowedException extends AbstractException implements OpenApiS
     public static function getOpenApiResponse(): OpenApiResponse
     {
         return parent::getOpenApiResponse()
-            ->statusCode(SymfonyResponse::HTTP_NOT_FOUND)
-            ->description(self::translate('exception.resource_not_found.title'));
+            ->statusCode(SymfonyResponse::HTTP_FORBIDDEN)
+            ->description(self::translate('exception.operation_not_allowed.title'));
     }
 
     public function __construct(OperationInterface $operation, int $code)

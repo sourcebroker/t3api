@@ -41,8 +41,9 @@ class CurrentFeUserSubscriber implements EventSubscriberInterface
     public function onPreDeserialize(PreDeserializeEvent $event): void
     {
         $className = $event->getType()['name'];
+        $data = $event->getData();
 
-        if (!class_exists($className)) {
+        if (!is_array($data) || !class_exists($className)) {
             return;
         }
 
@@ -53,13 +54,14 @@ class CurrentFeUserSubscriber implements EventSubscriberInterface
             return;
         }
 
-        $data = $event->getData();
         foreach ($metadata->propertyMetadata as $propertyName => $propertyMetadata) {
             if ($propertyMetadata->type === null || $propertyMetadata->type['name'] !== CurrentFeUserHandler::TYPE) {
                 continue;
             }
 
-            $data[$propertyName] = $GLOBALS['TSFE']->fe_user->user['uid'] ?? null;
+            // JMS skips handlers for missing or null values. Prepare the serialized field name
+            // with a non-null placeholder; the handler resolves the user from TYPO3 Context.
+            $data[$propertyMetadata->serializedName ?? $propertyName] = 0;
         }
 
         $event->setData($data);

@@ -17,9 +17,8 @@
 		"ext-pdo": "*",
 		"ext-tokenizer": "*",
 		"doctrine/annotations": "^1.13.3 || ^2.0",
-		"goldspecdigital/oooas": "^2.4",
 		"jms/serializer": "^3.1",
-		"phpdocumentor/reflection-docblock": "^5.2",
+		"phpdocumentor/reflection-docblock": "^5.2 || ^6.0",
 		"symfony/cache": "^6.4 || ^7.0",
 		"symfony/expression-language": "^6.4 || ^7.0",
 		"symfony/http-foundation": "^6.4 || ^7.0",
@@ -27,21 +26,22 @@
 		"symfony/property-info": "^6.4 || ^7.0",
 		"symfony/psr-http-message-bridge": "^6.4 || ^7.0",
 		"symfony/routing": "^6.4 || ^7.0",
-		"typo3/cms-core": "^12.4.16 || ^13.3",
-		"typo3/cms-extbase": "^12.4.16 || ^13.3",
-		"typo3/cms-frontend": "^12.4.16 || ^13.3"
+		"typo3/cms-core": "^12.4.18 || ^13.3 || ^14.0",
+		"typo3/cms-extbase": "^12.4.18 || ^13.3 || ^14.0",
+		"typo3/cms-frontend": "^12.4.18 || ^13.3 || ^14.0"
 	},
 	"require-dev": {
+		"composer/class-map-generator": "^1.7",
 		"ergebnis/composer-normalize": "^2.47.0",
 		"friendsofphp/php-cs-fixer": "^3.75.0",
 		"phpstan/extension-installer": "^1.2.0",
-		"phpstan/phpstan": "^1.12.26",
-		"saschaegerer/phpstan-typo3": "~1.10.2",
+		"phpstan/phpstan": "^1.12.26 || ^2.1",
+		"saschaegerer/phpstan-typo3": "~1.10.2 || ^3.0",
 		"seld/jsonlint": "^1.11.0",
 		"symfony/yaml": "^6.0 || ^7.0",
-		"typo3/cms-install": "^12.4.16 || ^13.3",
+		"typo3/cms-install": "^12.4.18 || ^13.3 || ^14.0",
 		"typo3/coding-standards": "^0.8",
-		"typo3/testing-framework": "^8.2.1"
+		"typo3/testing-framework": "^8.2.1 || ^9.5"
 	},
 	"replace": {
 		"typo3-ter/t3api": "self.version"
@@ -53,7 +53,8 @@
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"SourceBroker\\T3api\\Tests\\": "Tests"
+			"SourceBroker\\T3api\\Tests\\": "Tests",
+			"T3apiTests\\FunctionalTest\\": "Tests/Functional/Fixtures/Extensions/t3api_functional_test/Classes"
 		}
 	},
 	"config": {
@@ -68,7 +69,11 @@
 	},
 	"extra": {
 		"typo3/cms": {
+			"Package": {
+				"providesPackages": {}
+			},
 			"extension-key": "t3api",
+			"version": "5.0.0",
 			"web-dir": ".Build/public"
 		}
 	},
@@ -80,6 +85,7 @@
 			"@ci:php:lint",
 			"@ci:php:cs-fixer",
 			"@ci:php:stan",
+			"@ci:php:rector",
 			"@ci:tests:unit",
 			"@ci:tests:functional",
 			"@ci:tests:postman"
@@ -87,7 +93,11 @@
 		"ci:composer:normalize": "@composer normalize --dry-run",
 		"ci:json:lint": "find ./composer.json ./Resources ./Configuration -name '*.json' | xargs -r php .Build/bin/jsonlint -q",
 		"ci:php:cs-fixer": "PHP_CS_FIXER_IGNORE_ENV=1 .Build/bin/php-cs-fixer fix --config .php-cs-fixer.php -v --dry-run --using-cache no --diff",
-		"ci:php:lint": "find . -name '*.php' -not -path './.Build/*' -not -path './.cache/*' -not -path './.ddev/*' -not -path './.test/*' -not -path './.Documentation/*'  -not -path './.Documentation-GENERATED-temp/*' -print0 | xargs -0 -n 1 -P 4 php -l > /dev/null",
+		"ci:php:lint": "find . -name '*.php' -not -path './.Build/*' -not -path './.cache/*' -not -path './.ddev/*' -not -path './.test/*' -not -path './.Documentation/*'  -not -path './.Documentation-GENERATED-temp/*' -not -path './.worktrees/*' -not -path './Build/rector/vendor/*' -print0 | xargs -0 -n 1 -P 4 php -l > /dev/null",
+		"ci:php:rector": [
+			"@composer install --working-dir=Build/rector --no-progress --no-interaction --quiet",
+			"Build/rector/vendor/bin/rector process --config Build/rector/rector.php --dry-run --no-progress-bar"
+		],
 		"ci:php:stan": ".Build/bin/phpstan --no-progress",
 		"ci:tests:create-directories": "mkdir -p .Build/public/typo3temp/var/tests",
 		"ci:tests:functional": [
@@ -98,10 +108,15 @@
 		"ci:tests:unit": ".Build/bin/phpunit -c ./Build/phpunit/UnitTests.xml",
 		"ci:yaml:lint": "find ./Resources ./Configuration -regextype egrep -regex '.*.ya?ml$' | xargs -r php .Build/bin/yaml-lint",
 		"fix": [
+			"@fix:php:rector",
 			"@fix:php:cs-fixer",
 			"@fix:composer:normalize"
 		],
 		"fix:composer:normalize": "@composer normalize",
-		"fix:php:cs-fixer": "PHP_CS_FIXER_IGNORE_ENV=1 .Build/bin/php-cs-fixer fix --config .php-cs-fixer.php"
+		"fix:php:cs-fixer": "PHP_CS_FIXER_IGNORE_ENV=1 .Build/bin/php-cs-fixer fix --config .php-cs-fixer.php",
+		"fix:php:rector": [
+			"@composer install --working-dir=Build/rector --no-progress --no-interaction --quiet",
+			"Build/rector/vendor/bin/rector process --config Build/rector/rector.php --no-progress-bar"
+		]
 	}
 }

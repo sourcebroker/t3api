@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Domain\Model;
 
-use TYPO3\CMS\Core\Resource\DuplicationBehavior;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 class UploadSettings extends AbstractOperationResourceSettings
@@ -16,7 +15,7 @@ class UploadSettings extends AbstractOperationResourceSettings
      */
     protected array $allowedFileExtensions = [];
 
-    protected string $conflictMode = DuplicationBehavior::RENAME;
+    protected string $conflictMode = 'rename';
 
     protected string $filenameHashAlgorithm = 'md5';
 
@@ -32,10 +31,16 @@ class UploadSettings extends AbstractOperationResourceSettings
         array $attributes = [],
         ?AbstractOperationResourceSettings $uploadSettings = null
     ): AbstractOperationResourceSettings {
-        $uploadSettings = parent::create($attributes, $uploadSettings);
+        $base = $uploadSettings;
+        $uploadSettings = parent::create($attributes, $base);
         $uploadSettings->folder = $attributes['folder'] ?? $uploadSettings->folder;
-        $uploadSettings->allowedFileExtensions = $attributes['allowedFileExtensions'] ??
-            GeneralUtility::trimExplode(',', $GLOBALS['TYPO3_CONF_VARS']['GFX']['imagefile_ext']);
+        // Lowercase, as the extension of the uploaded file is compared in lowercase
+        $uploadSettings->allowedFileExtensions = array_map(
+            static fn(mixed $extension): string => strtolower((string)$extension),
+            $attributes['allowedFileExtensions']
+                ?? $base?->allowedFileExtensions
+                ?? GeneralUtility::trimExplode(',', $GLOBALS['TYPO3_CONF_VARS']['GFX']['imagefile_ext'])
+        );
         $uploadSettings->conflictMode = $attributes['conflictMode'] ?? $uploadSettings->conflictMode;
         $uploadSettings->filenameHashAlgorithm = $attributes['filenameHashAlgorithm'] ?? $uploadSettings->filenameHashAlgorithm;
         $uploadSettings->contentHashAlgorithm = $attributes['contentHashAlgorithm'] ?? $uploadSettings->contentHashAlgorithm;

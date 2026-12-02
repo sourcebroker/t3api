@@ -5,19 +5,6 @@ declare(strict_types=1);
 namespace SourceBroker\T3api\Service;
 
 use Exception;
-use GoldSpecDigital\ObjectOrientedOAS\Exceptions\InvalidArgumentException as OasInvalidArgumentException;
-use GoldSpecDigital\ObjectOrientedOAS\Objects\Components;
-use GoldSpecDigital\ObjectOrientedOAS\Objects\Info;
-use GoldSpecDigital\ObjectOrientedOAS\Objects\MediaType;
-use GoldSpecDigital\ObjectOrientedOAS\Objects\Operation;
-use GoldSpecDigital\ObjectOrientedOAS\Objects\Parameter;
-use GoldSpecDigital\ObjectOrientedOAS\Objects\PathItem;
-use GoldSpecDigital\ObjectOrientedOAS\Objects\RequestBody;
-use GoldSpecDigital\ObjectOrientedOAS\Objects\Response;
-use GoldSpecDigital\ObjectOrientedOAS\Objects\Schema;
-use GoldSpecDigital\ObjectOrientedOAS\Objects\Server;
-use GoldSpecDigital\ObjectOrientedOAS\Objects\Tag;
-use GoldSpecDigital\ObjectOrientedOAS\OpenApi;
 use JMS\Serializer\Metadata\PropertyMetadata;
 use Metadata\MetadataFactoryInterface;
 use SourceBroker\T3api\Configuration\Configuration;
@@ -25,12 +12,28 @@ use SourceBroker\T3api\Domain\Model\ApiResource;
 use SourceBroker\T3api\Domain\Model\CollectionOperation;
 use SourceBroker\T3api\Domain\Model\ItemOperation;
 use SourceBroker\T3api\Domain\Model\OperationInterface;
+use SourceBroker\T3api\Exception\InvalidPaginationParameterException;
 use SourceBroker\T3api\Exception\OperationNotAllowedException;
 use SourceBroker\T3api\Exception\ResourceNotFoundException;
 use SourceBroker\T3api\Exception\ValidationException;
 use SourceBroker\T3api\Filter\OpenApiSupportingFilterInterface;
+use SourceBroker\T3api\OpenApi\Exceptions\InvalidArgumentException as OasInvalidArgumentException;
+use SourceBroker\T3api\OpenApi\Objects\Components;
+use SourceBroker\T3api\OpenApi\Objects\Info;
+use SourceBroker\T3api\OpenApi\Objects\MediaType;
+use SourceBroker\T3api\OpenApi\Objects\Operation;
+use SourceBroker\T3api\OpenApi\Objects\Parameter;
+use SourceBroker\T3api\OpenApi\Objects\PathItem;
+use SourceBroker\T3api\OpenApi\Objects\RequestBody;
+use SourceBroker\T3api\OpenApi\Objects\Response;
+use SourceBroker\T3api\OpenApi\Objects\Schema;
+use SourceBroker\T3api\OpenApi\Objects\Server;
+use SourceBroker\T3api\OpenApi\Objects\Tag;
+use SourceBroker\T3api\OpenApi\OpenApi;
 use SourceBroker\T3api\Response\AbstractCollectionResponse;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Extbase\Domain\Model\File as ExtbaseFile;
+use TYPO3\CMS\Extbase\Domain\Model\FileReference as ExtbaseFileReference;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 
 class OpenApiBuilder
@@ -293,6 +296,10 @@ class OpenApiBuilder
             $responses[] = ResourceNotFoundException::getOpenApiResponse();
         }
 
+        if ($operation instanceof CollectionOperation && $operation->isMethodGet()) {
+            $responses[] = InvalidPaginationParameterException::getOpenApiResponse();
+        }
+
         if ($operation->isMethodPatch() || $operation->isMethodPost() || $operation->isMethodPut()) {
             $responses[] = ValidationException::getOpenApiResponse();
         }
@@ -307,7 +314,7 @@ class OpenApiBuilder
     protected static function getOperationSchema(OperationInterface $operation): Schema
     {
         if ($operation instanceof CollectionOperation && $operation->isMethodGet()) {
-            /** @var AbstractCollectionResponse $collectionResponseClass */
+            /** @var class-string<AbstractCollectionResponse> $collectionResponseClass */
             $collectionResponseClass = Configuration::getCollectionResponseClass();
 
             return $collectionResponseClass::getOpenApiSchema(
@@ -386,6 +393,12 @@ class OpenApiBuilder
             $properties[] = Schema::string('@id');
         }
 
+        if ($mode === 'READ' && is_a($class, ExtbaseFile::class, true)) {
+            $properties[] = Schema::string('fileToken')->description(
+                'Token required to reference the file by `uidLocal`. Returned for uploaded files and in responses of operations with `fileTokens`.'
+            );
+        }
+
         $schemas = self::$components->schemas ?? [];
         $schemas[] = Schema::object($name)
             ->properties(...$properties);
@@ -435,6 +448,15 @@ class OpenApiBuilder
             } catch (\Exception $e) {
                 // no chance exception will occur - catch it only to avoid IDE's complaints
             }
+        } elseif ($mode === 'WRITE' && is_subclass_of($type, ExtbaseFileReference::class)) {
+            $schema = self::getFileReferenceWriteSchema($type);
+        } elseif ($mode === 'WRITE' && is_a($type, ExtbaseFile::class, true)) {
+            $schema = Schema::object()
+                ->description('File with the token returned for it by the API. The current file of the property can be passed by its UID (integer) instead.')
+                ->properties(
+                    Schema::integer('uid')->description('UID of the file'),
+                    Schema::string('fileToken')->description('Token returned for the file by the API')
+                );
         } elseif (class_exists($type)) {
             if ($mode === 'WRITE') {
                 $schema = Schema::number()->example(rand(1, 100));
@@ -454,6 +476,32 @@ class OpenApiBuilder
         }
 
         return $schema ?? Schema::string();
+    }
+
+    /**
+     * Handled by `FileReferenceHandler`: a new reference is created by `uidLocal` and `fileToken` (with properties of
+     * the custom reference class), an existing reference of the property is passed by `uid` or as its UID (integer).
+     */
+    protected static function getFileReferenceWriteSchema(string $type): Schema
+    {
+        $properties = [
+            Schema::integer('uid')->description('UID of an existing reference of the property - omit to create a new reference'),
+            Schema::integer('uidLocal')->description('UID of the file of a new reference'),
+            Schema::string('fileToken')->description('Token returned for the file by the API (e.g. upload response) - required with `uidLocal`'),
+        ];
+
+        SerializerMetadataService::generateAutoloadForClass($type);
+        $metadata = self::getMetadataFactory()->getMetadataForClass($type);
+        /** @var PropertyMetadata $propertyMetadata */
+        foreach ($metadata?->propertyMetadata ?? [] as $propertyMetadata) {
+            if (is_subclass_of($propertyMetadata->class, ExtbaseFileReference::class)) {
+                $properties[] = self::getPropertySchemaFromPropertyMetadata($propertyMetadata, 'WRITE');
+            }
+        }
+
+        return Schema::object()
+            ->description('File reference')
+            ->properties(...$properties);
     }
 
     protected static function isApiResourceClass(string $className): bool
