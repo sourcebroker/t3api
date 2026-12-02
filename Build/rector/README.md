@@ -10,6 +10,12 @@ requires `nikic/php-parser` `^4.15.4`. Both can not be installed together, so ha
 `require-dev` would break all TYPO3 12 jobs of the test matrix. TYPO3 13.1+ requires `nikic/php-parser` `^5`,
 so there is no conflict there.
 
+## Why is `rector/rector` limited to `<2.8.6`?
+
+`rector/rector` 2.8.6 removed `Rector\TypeDeclaration\ValueObject\AddPropertyTypeDeclaration`, which
+`ssch/typo3-rector` (3.17.0) still uses, resulting in `Class "...AddPropertyTypeDeclaration" not found`.
+Remove the constraint once a `ssch/typo3-rector` release is compatible with newer Rector versions.
+
 ## @todo When support for TYPO3 12 is dropped
 
 Move Rector into the root `composer.json` and remove this folder:
