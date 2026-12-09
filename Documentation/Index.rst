@@ -69,6 +69,7 @@ Overview
    ResponseCache/Index
    Security/Index
    Serialization/Index
+   YamlConfiguration/Index
    Integration/Index
    Customization/Index
    Events/Index

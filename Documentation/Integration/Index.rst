@@ -7,7 +7,11 @@ Integration
 Integration with other extensions
 ====================================
 
-Models of other extensions (e.g. ``EXT:news``) can be exposed in the API without changing their code:
+Models of other extensions (e.g. ``EXT:news``) can be exposed in the API without changing their code. Their resources
+and serialization can be configured in YAML files of your extension, see :ref:`yaml-configuration`. Objects created by
+Extbase have to be of the configured class, e.g. models extended by record type are separate classes.
+
+Another way is to extend the model in your extension:
 
 #. Create a model in your extension which extends the model of the other extension and add ``#[T3api\ApiResource]`` attribute to it.
 #. Map your model to the table of the original model with Extbase persistence configuration (``Configuration/Extbase/Persistence/Classes.php``). If your class should also be returned by the original repositories and relations, register it as ``subclasses`` / ``recordType`` as described in TYPO3 documentation.

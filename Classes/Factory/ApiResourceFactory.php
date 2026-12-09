@@ -10,13 +10,15 @@ use SourceBroker\T3api\Domain\Model\ApiFilter;
 use SourceBroker\T3api\Domain\Model\ApiResource;
 use SourceBroker\T3api\Service\ApiConfigurationReader;
 use SourceBroker\T3api\Service\ApiResourceConfigurationValidator;
+use SourceBroker\T3api\Service\ApiYamlConfigurationReader;
 
 class ApiResourceFactory
 {
     protected ApiConfigurationReader $apiConfigurationReader;
 
     public function __construct(
-        protected readonly ApiResourceConfigurationValidator $apiResourceConfigurationValidator
+        protected readonly ApiResourceConfigurationValidator $apiResourceConfigurationValidator,
+        protected readonly ApiYamlConfigurationReader $apiYamlConfigurationReader
     ) {
         $this->apiConfigurationReader = new ApiConfigurationReader();
     }
@@ -38,19 +40,39 @@ class ApiResourceFactory
         return $apiResource;
     }
 
+    /**
+     * @throws \LogicException
+     */
     protected function getApiResourceAnnotation(string $fqcn): ?ApiResourceAttribute
     {
-        return $this->apiConfigurationReader->getClassConfiguration(
+        $apiResourceAttribute = $this->apiConfigurationReader->getClassConfiguration(
             new \ReflectionClass($fqcn),
             ApiResourceAttribute::class
         );
+        $yamlApiResource = $this->apiYamlConfigurationReader->getApiResource($fqcn);
+
+        if ($apiResourceAttribute !== null && $yamlApiResource !== null) {
+            throw new \LogicException(
+                sprintf(
+                    'Class `%s` declares `%s` in the class and in YAML configuration. Use only one of them.',
+                    $fqcn,
+                    ApiResourceAttribute::class
+                ),
+                1796851665250
+            );
+        }
+
+        return $apiResourceAttribute ?? $yamlApiResource;
     }
 
     protected function addFiltersToApiResource(ApiResource $apiResource): void
     {
-        $apiFilterAttributes = $this->apiConfigurationReader->getClassConfigurations(
-            new \ReflectionClass($apiResource->getEntity()),
-            ApiFilterAttribute::class
+        $apiFilterAttributes = array_merge(
+            $this->apiConfigurationReader->getClassConfigurations(
+                new \ReflectionClass($apiResource->getEntity()),
+                ApiFilterAttribute::class
+            ),
+            $this->apiYamlConfigurationReader->getApiFilters($apiResource->getEntity())
         );
 
         foreach ($apiFilterAttributes as $apiFilterAttribute) {

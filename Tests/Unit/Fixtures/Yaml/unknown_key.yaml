@@ -1,0 +1,5 @@
+SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\PlainBook:
+  filters:
+    - filterClass: SourceBroker\T3api\Filter\SearchFilter
+      propertys:
+        title: partial

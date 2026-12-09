@@ -4,36 +4,10 @@ declare(strict_types=1);
 
 namespace T3apiTests\FunctionalTest\Domain\Model;
 
-use SourceBroker\T3api\Annotation\ApiResource;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 /**
- * @ApiResource(
- *     collectionOperations={
- *         "post": {
- *             "method": "POST",
- *             "path": "/articles",
- *             "normalizationContext": {
- *                 "groups": {"api_article"}
- *             }
- *         }
- *     },
- *     itemOperations={
- *         "get": {
- *             "path": "/articles/{id}",
- *             "normalizationContext": {
- *                 "groups": {"api_article"}
- *             }
- *         },
- *         "patch": {
- *             "method": "PATCH",
- *             "path": "/articles/{id}",
- *             "normalizationContext": {
- *                 "groups": {"api_article"}
- *             }
- *         }
- *     }
- * )
+ * Configured in `Configuration/T3api/Resources/Article.yaml`.
  */
 class Article extends AbstractEntity
 {

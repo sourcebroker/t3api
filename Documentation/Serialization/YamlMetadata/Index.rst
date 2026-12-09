@@ -6,7 +6,7 @@ Yaml metadata
 
 Serialization of your own models is usually configured with t3api attributes (``#[T3api\Serializer\Groups]`` etc.) directly in the model. It is not possible for classes you do not own - e.g. models of 3rd party extensions (``EXT:news``) or TYPO3 core. For such classes serialization metadata can be defined in YAML files.
 
-YAML files are read from directories registered in ``$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['serializerMetadataDirs']``. Register your directory in ``ext_localconf.php``:
+YAML files are read from ``Configuration/T3api/Serialization/`` of every loaded extension (``*.yaml`` and ``*.yml``), see :ref:`yaml-configuration_serialization`. Other directories can be registered in ``$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['serializerMetadataDirs']`` in ``ext_localconf.php``:
 
 .. code-block:: php
 
@@ -22,7 +22,7 @@ YAML files are read from directories registered in ``$GLOBALS['TYPO3_CONF_VARS']
 
    Use ``array_merge`` - do not overwrite the whole array. t3api registers its own directory there (``EXT:t3api/Resources/Private/Serializer/Metadata``) with metadata for core classes like ``FileReference`` or ``ObjectStorage``.
 
-All ``*.yml`` files from registered directories are loaded (subdirectories are not scanned) and merged. Name of the file does not matter, but the convention is to use class name with dots, e.g. ``Domain.Model.News.yml``. Top level key of the file is the fully qualified class name. Syntax is the `JMS serializer YAML reference <https://jmsyst.com/libs/serializer/master/reference/yml_reference>`__.
+All ``*.yml`` files from registered directories and ``*.yaml`` and ``*.yml`` files from ``Configuration/T3api/Serialization/`` are loaded (subdirectories are not scanned) and merged. Name of the file does not matter, but the convention is to use class name with dots, e.g. ``Domain.Model.News.yml``. Top level key of the file is the fully qualified class name. Syntax is the `JMS serializer YAML reference <https://jmsyst.com/libs/serializer/master/reference/yml_reference>`__.
 
 Example from testing instance (``EXT:t3apinews``) which exposes properties of ``\GeorgRinger\News\Domain\Model\News`` - class extended by API resource ``\SourceBroker\T3apinews\Domain\Model\News``:
 
@@ -50,7 +50,7 @@ With such configuration:
 Metadata merging
 =================
 
-YAML metadata are merged with attributes of the class - values from YAML win. If the same key is set in more than one YAML file, files from directories registered later win (``array_replace_recursive``). It means that you can change metadata delivered by t3api or by other extensions - e.g. remove a property from serialization:
+YAML metadata are merged with attributes of the class - values from YAML win. If the same key is set in more than one YAML file, files from directories registered later win (``array_replace_recursive``). Files from ``Configuration/T3api/Serialization/`` are loaded after registered directories, in order of loaded extensions. It means that you can change metadata delivered by t3api or by other extensions - e.g. remove a property from serialization:
 
 .. code-block:: yaml
 

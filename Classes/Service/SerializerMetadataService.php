@@ -11,6 +11,7 @@ use SourceBroker\T3api\Attribute\Serializer\ReadOnlyProperty;
 use SourceBroker\T3api\Attribute\Serializer\SerializedName;
 use SourceBroker\T3api\Attribute\Serializer\Type\TypeInterface;
 use SourceBroker\T3api\Attribute\Serializer\VirtualProperty;
+use SourceBroker\T3api\Utility\ConfigurationFileUtility;
 use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
 use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
 use Symfony\Component\PropertyInfo\PropertyTypeExtractorInterface;
@@ -19,6 +20,8 @@ use Symfony\Component\Yaml\Yaml;
 
 class SerializerMetadataService
 {
+    public const DIRECTORY = 'Configuration/T3api/Serialization/';
+
     protected const CONFIGURATIONS = [
         Exclude::class,
         Groups::class,
@@ -101,14 +104,16 @@ class SerializerMetadataService
         static $parsedMetadata;
 
         if ($parsedMetadata === null) {
+            $files = [];
             foreach ($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['serializerMetadataDirs'] as $serializerMetadataDir) {
-                $files = glob(rtrim($serializerMetadataDir, '/') . '/*.yml');
+                $files[] = glob(rtrim($serializerMetadataDir, '/') . '/*.yml') ?: [];
+            }
+            $files[] = ConfigurationFileUtility::getYamlFilesOfLoadedExtensions(self::DIRECTORY);
+            $files = array_merge(...$files);
 
-                if (!empty($files)) {
-                    foreach ($files as $file) {
-                        $parsedMetadata = array_replace_recursive($parsedMetadata ?? [], Yaml::parseFile($file));
-                    }
-                }
+            $parsedMetadata = [];
+            foreach ($files as $file) {
+                $parsedMetadata = array_replace_recursive($parsedMetadata, Yaml::parseFile($file) ?? []);
             }
         }
 

@@ -11,6 +11,7 @@ use SourceBroker\T3api\Domain\Model\ApiResource;
 use SourceBroker\T3api\Domain\Model\ResponseCacheSettings;
 use SourceBroker\T3api\Factory\ApiResourceFactory;
 use SourceBroker\T3api\Service\ApiResourceConfigurationValidator;
+use SourceBroker\T3api\Service\ApiYamlConfigurationReader;
 use SourceBroker\T3api\Tests\Unit\Domain\Model\PaginationTest;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\AttributeBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\CacheableBook;
@@ -42,7 +43,7 @@ class ApiResourceFactoryTest extends UnitTestCase
         $apiResourceConfigurationValidator->expects(self::never())->method('validate');
 
         self::assertNull(
-            (new ApiResourceFactory($apiResourceConfigurationValidator))->createApiResourceFromFqcn(PlainBook::class)
+            (new ApiResourceFactory($apiResourceConfigurationValidator, new ApiYamlConfigurationReader([])))->createApiResourceFromFqcn(PlainBook::class)
         );
     }
 
@@ -80,7 +81,7 @@ class ApiResourceFactoryTest extends UnitTestCase
                 $capturedApiResource = $apiResource;
             });
 
-        $apiResource = (new ApiResourceFactory($apiResourceConfigurationValidator))
+        $apiResource = (new ApiResourceFactory($apiResourceConfigurationValidator, new ApiYamlConfigurationReader([])))
             ->createApiResourceFromFqcn(CacheableBook::class);
 
         self::assertNotNull($apiResource);
@@ -92,11 +93,37 @@ class ApiResourceFactoryTest extends UnitTestCase
     {
         $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['pagination'] = PaginationTest::DEFAULT_API_RESOURCE_PAGINATION_ATTRIBUTES;
 
-        $apiResource = (new ApiResourceFactory(self::createStub(ApiResourceConfigurationValidator::class)))
+        $apiResource = (new ApiResourceFactory(self::createStub(ApiResourceConfigurationValidator::class), new ApiYamlConfigurationReader([])))
             ->createApiResourceFromFqcn(AttributeBook::class);
 
         self::assertTrue($apiResource->getResponseCacheSettings()->isEnabled());
         self::assertSame(3600, $apiResource->getResponseCacheSettings()->getLifetime());
+    }
+
+    #[Test]
+    public function createApiResourceFromFqcnBuildsApiResourceFromYaml(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['pagination'] = PaginationTest::DEFAULT_API_RESOURCE_PAGINATION_ATTRIBUTES;
+
+        $apiResource = (new ApiResourceFactory(
+            self::createStub(ApiResourceConfigurationValidator::class),
+            new ApiYamlConfigurationReader([__DIR__ . '/../Fixtures/Yaml/books.yaml'])
+        ))->createApiResourceFromFqcn(PlainBook::class);
+
+        self::assertTrue($apiResource->getResponseCacheSettings()->isEnabled());
+        self::assertSame(120, $apiResource->getResponseCacheSettings()->getLifetime());
+    }
+
+    #[Test]
+    public function createApiResourceFromFqcnThrowsExceptionForApiResourceInClassAndInYaml(): void
+    {
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionCode(1796851665250);
+
+        (new ApiResourceFactory(
+            self::createStub(ApiResourceConfigurationValidator::class),
+            new ApiYamlConfigurationReader([__DIR__ . '/../Fixtures/Yaml/books.yaml'])
+        ))->createApiResourceFromFqcn(CacheableBook::class);
     }
 
     /**

@@ -7,6 +7,7 @@ namespace SourceBroker\T3api\Domain\Repository;
 use SourceBroker\T3api\Configuration\Configuration;
 use SourceBroker\T3api\Domain\Model\ApiResource;
 use SourceBroker\T3api\Factory\ApiResourceFactory;
+use SourceBroker\T3api\Service\ApiYamlConfigurationReader;
 use SourceBroker\T3api\Service\ReflectionService;
 use SourceBroker\T3api\Service\RouteService;
 use TYPO3\CMS\Core\Cache\CacheManager;
@@ -28,7 +29,8 @@ class ApiResourceRepository
     public function __construct(
         protected readonly CacheManager $cacheManager,
         protected readonly ReflectionService $reflectionService,
-        protected readonly ApiResourceFactory $apiResourceFactory
+        protected readonly ApiResourceFactory $apiResourceFactory,
+        protected readonly ApiYamlConfigurationReader $apiYamlConfigurationReader
     ) {
         $this->cache = $cacheManager->getCache('t3api');
     }
@@ -85,8 +87,10 @@ class ApiResourceRepository
      */
     protected function getAllDomainModels(): iterable
     {
+        $classNames = [];
         foreach ($this->getAllDomainModelClassNames() as $className) {
-            if (is_subclass_of($className, AbstractDomainObject::class)) {
+            if (!isset($classNames[$className]) && is_subclass_of($className, AbstractDomainObject::class)) {
+                $classNames[$className] = true;
                 yield $className;
             }
         }
@@ -105,6 +109,8 @@ class ApiResourceRepository
                 }
             }
         }
+
+        yield from $this->apiYamlConfigurationReader->getClassNames();
     }
 
     protected function buildCacheIdentifier(): string

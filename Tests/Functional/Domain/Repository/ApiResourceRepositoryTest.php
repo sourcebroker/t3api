@@ -7,6 +7,7 @@ namespace SourceBroker\T3api\Tests\Functional\Domain\Repository;
 use PHPUnit\Framework\Attributes\Test;
 use SourceBroker\T3api\Domain\Repository\ApiResourceRepository;
 use SourceBroker\T3api\Factory\ApiResourceFactory;
+use SourceBroker\T3api\Service\ApiYamlConfigurationReader;
 use SourceBroker\T3api\Service\ReflectionService;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -44,7 +45,8 @@ class ApiResourceRepositoryTest extends FunctionalTestCase
         $apiResourceRepository = new ApiResourceRepository(
             $this->cacheManager,
             $this->reflectionService,
-            $this->apiResourceFactory
+            $this->apiResourceFactory,
+            new ApiYamlConfigurationReader([])
         );
 
         // iterator_to_arrays converts the Generator object to an array because Generator can not be serialized

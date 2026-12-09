@@ -73,7 +73,7 @@ To change the schema (e.g. to match what your frontend expects) create a class w
    // ext_localconf.php
    $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['collectionResponseClass'] = \Vendor\Extension\Response\SimpleCollectionResponse::class;
 
-Response object is serialized with JMS serializer like any other object, so it is needed to tell the serializer which methods should be exposed. Do it with :ref:`YAML metadata <serialization_yaml-metadata>` (file ``Vendor.Extension.Response.SimpleCollectionResponse.yml`` in one of the ``serializerMetadataDirs``). Internal properties of ``AbstractCollectionResponse`` (``operation``, ``query``, ``request`` etc.) are already excluded by t3api.
+Response object is serialized with JMS serializer like any other object, so it is needed to tell the serializer which methods should be exposed. Do it with :ref:`YAML metadata <serialization_yaml-metadata>` (e.g. file ``Configuration/T3api/Serialization/SimpleCollectionResponse.yaml`` of your extension). Internal properties of ``AbstractCollectionResponse`` (``operation``, ``query``, ``request`` etc.) are already excluded by t3api.
 
 .. code-block:: yaml
 

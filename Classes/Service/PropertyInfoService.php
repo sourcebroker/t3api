@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SourceBroker\T3api\Service;
 
 use SourceBroker\T3api\Attribute\ORM\Cascade;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 class PropertyInfoService
 {
@@ -16,7 +17,10 @@ class PropertyInfoService
         try {
             $reflectionClass = new \ReflectionClass($className);
             $propertyReflection = $reflectionClass->getProperty($propertyName);
-            $cascades = (new ApiConfigurationReader())->getPropertyConfigurations($propertyReflection, Cascade::class);
+            $cascades = array_merge(
+                (new ApiConfigurationReader())->getPropertyConfigurations($propertyReflection, Cascade::class),
+                GeneralUtility::makeInstance(ApiYamlConfigurationReader::class)->getCascades($className, $propertyName)
+            );
 
             foreach ($cascades as $cascade) {
                 if (in_array('persist', $cascade->values, true)) {
