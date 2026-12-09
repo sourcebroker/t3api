@@ -3,7 +3,7 @@
 [![Latest Stable Version](https://poser.pugx.org/sourcebroker/t3api/v/stable)](https://extensions.typo3.org/extension/t3api/)
 [![Tests](https://img.shields.io/github/actions/workflow/status/sourcebroker/t3api/tests.yml?branch=main&label=Tests&logo=github)](https://github.com/sourcebroker/t3api/actions/workflows/tests.yml)
 
-REST API for Extbase models. Resources, operations and filters are configured with annotations on the model class
+REST API for Extbase models. Resources, operations and filters are configured with PHP attributes or annotations on the model class
 (or on a class extending a model of another extension), output with serializer metadata in annotations or YAML.
 Configuration options follow [API Platform](https://api-platform.com), responses use [JSON-LD](https://json-ld.org/) /
 [Hydra](https://www.hydra-cg.com/) format.
@@ -58,18 +58,16 @@ imports:
 Make an API resource from an Extbase model:
 
 ```php
-use SourceBroker\T3api\Annotation\ApiResource;
+use SourceBroker\T3api\Attribute\ApiResource;
 
-/**
- * @ApiResource(
- *     collectionOperations={
- *         "get"={"path"="/items"},
- *     },
- *     itemOperations={
- *         "get"={"path"="/items/{id}"},
- *     },
- * )
- */
+#[ApiResource(
+    collectionOperations: [
+        'get' => ['path' => '/items'],
+    ],
+    itemOperations: [
+        'get' => ['path' => '/items/{id}'],
+    ],
+)]
 class Item extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
 {
 }

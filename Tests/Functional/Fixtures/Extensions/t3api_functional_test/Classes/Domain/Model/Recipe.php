@@ -6,6 +6,7 @@ namespace T3apiTests\FunctionalTest\Domain\Model;
 
 use SourceBroker\T3api\Annotation\ApiResource;
 use SourceBroker\T3api\Annotation as T3api;
+use SourceBroker\T3api\Attribute\ORM\Cascade;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 
@@ -65,8 +66,8 @@ class Recipe extends AbstractEntity
 
     /**
      * @var ObjectStorage<RecipeStep>
-     * @T3api\ORM\Cascade("persist")
      */
+    #[Cascade('persist')]
     protected ObjectStorage $steps;
 
     /**

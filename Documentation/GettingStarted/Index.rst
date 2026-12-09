@@ -8,7 +8,7 @@ What does it do
 ================
 
 T3api provides a configurable and customizable REST API for Extbase models. API resources, their operations, filters
-and access rules are configured with annotations on the model class (or on a class extending a model of another
+and access rules are configured with PHP attributes or annotations on the model class (or on a class extending a model of another
 extension, see :ref:`integration`), output of the models with annotations or YAML serializer metadata.
 
 Most configuration options follow `API Platform <https://api-platform.com>`__, so they are familiar to developers who
@@ -83,12 +83,54 @@ Creating API resource
 ======================
 
 Next step is to make an API resource from our entity.
-To map Extbase model to API resource it is just needed to add ``@SourceBroker\T3api\Annotation\ApiResource`` annotation
+To map Extbase model to API resource it is just needed to add ``SourceBroker\T3api\Attribute\ApiResource`` attribute
 to our model class and define at least one :ref:`operation <operations>` (endpoint):
 
 .. code-block:: php
 
-    use SourceBroker\T3api\Annotation\ApiResource;
+    use SourceBroker\T3api\Attribute\ApiResource;
+
+    #[ApiResource(
+        collectionOperations: [
+            'get' => [
+                'path' => '/items',
+            ],
+        ],
+        itemOperations: [
+            'get' => [
+                'path' => '/items/{id}',
+            ],
+        ],
+    )]
+    class Item extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
+    {
+    }
+
+After flushing caches the items are available under ``https://example.com/_api/items`` and single item under ``https://example.com/_api/items/1``.
+
+.. note::
+    By default all properties of the entity are returned. Use :ref:`serialization context groups <serialization_context-groups>`
+    to control which properties are exposed.
+
+.. note::
+    API resource can be created only from class which:
+
+    - Extends ``\TYPO3\CMS\Extbase\DomainObject\AbstractDomainObject``.
+    - Is kept in path ``EXT:{extkey}/Classes/Domain/Model`` (can be changed, see :ref:`customization_api-resource-path`).
+    - Exists in enabled extension.
+
+.. _getting-started_attributes-and-annotations:
+
+Attributes and annotations
+++++++++++++++++++++++++++
+
+``ApiResource``, ``ApiFilter`` and ``ORM\Cascade`` can be used as PHP attributes or as annotations. Both take the
+same options, attributes use PHP arrays instead of ``{}``. Examples in this documentation use annotations, the same
+resource configured with an annotation looks like this:
+
+.. code-block:: php
+
+    use SourceBroker\T3api\Attribute\ApiResource;
 
     /**
      * @ApiResource(
@@ -108,18 +150,18 @@ to our model class and define at least one :ref:`operation <operations>` (endpoi
     {
     }
 
-After flushing caches the items are available under ``https://example.com/_api/items`` and single item under ``https://example.com/_api/items/1``.
+Filter class is the first argument of ``ApiFilter`` attribute, other options are named arguments. The attribute can be
+repeated:
 
-.. note::
-    By default all properties of the entity are returned. Use :ref:`serialization context groups <serialization_context-groups>`
-    to control which properties are exposed.
+.. code-block:: php
 
-.. note::
-    API resource can be created only from class which:
+    #[ApiFilter(SearchFilter::class, properties: ['title' => 'partial'])]
+    #[ApiFilter(OrderFilter::class, properties: ['title', 'datetime'])]
 
-    - Extends ``\TYPO3\CMS\Extbase\DomainObject\AbstractDomainObject``.
-    - Is kept in path ``EXT:{extkey}/Classes/Domain/Model`` (can be changed, see :ref:`customization_api-resource-path`).
-    - Exists in enabled extension.
+A class can not declare ``ApiResource`` both as attribute and as annotation. Filters and cascade of both kinds are
+merged. Classes of namespace ``SourceBroker\T3api\Annotation`` used before are aliases of classes of namespace
+``SourceBroker\T3api\Attribute`` and still work. Serializer metadata is configured with annotations or YAML, see
+:ref:`serialization`.
 
 .. admonition:: Real examples. Run "ddev restart && ddev ci 14" and try those links below.
 

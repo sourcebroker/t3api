@@ -4,18 +4,9 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Annotation\ORM;
 
-/**
- * @Annotation
- * @Target({"PROPERTY"})
- */
-class Cascade
-{
-    public array $values = [];
+class_alias(\SourceBroker\T3api\Attribute\ORM\Cascade::class, Cascade::class);
 
-    public function __construct(array $values)
-    {
-        if (isset($values['value'])) {
-            $this->values = (array)$values['value'];
-        }
-    }
+// Declaration for class map generators and IDEs, the class itself is the alias above
+if (false) {
+    class Cascade extends \SourceBroker\T3api\Attribute\ORM\Cascade {}
 }

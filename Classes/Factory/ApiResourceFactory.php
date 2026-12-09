@@ -4,32 +4,32 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Factory;
 
-use Doctrine\Common\Annotations\AnnotationReader;
-use SourceBroker\T3api\Annotation\ApiFilter as ApiFilterAnnotation;
-use SourceBroker\T3api\Annotation\ApiResource as ApiResourceAnnotation;
+use SourceBroker\T3api\Attribute\ApiFilter as ApiFilterAttribute;
+use SourceBroker\T3api\Attribute\ApiResource as ApiResourceAttribute;
 use SourceBroker\T3api\Domain\Model\ApiFilter;
 use SourceBroker\T3api\Domain\Model\ApiResource;
+use SourceBroker\T3api\Service\ApiConfigurationReader;
 use SourceBroker\T3api\Service\ApiResourceConfigurationValidator;
 
 class ApiResourceFactory
 {
-    protected AnnotationReader $annotationReader;
+    protected ApiConfigurationReader $apiConfigurationReader;
 
     public function __construct(
         protected readonly ApiResourceConfigurationValidator $apiResourceConfigurationValidator
     ) {
-        $this->annotationReader = new AnnotationReader();
+        $this->apiConfigurationReader = new ApiConfigurationReader();
     }
 
     public function createApiResourceFromFqcn(string $fqcn): ?ApiResource
     {
-        $apiResourceAnnotation = $this->getApiResourceAnnotation($fqcn);
+        $apiResourceAttribute = $this->getApiResourceAnnotation($fqcn);
 
-        if ($apiResourceAnnotation === null) {
+        if ($apiResourceAttribute === null) {
             return null;
         }
 
-        $apiResource = new ApiResource($fqcn, $apiResourceAnnotation);
+        $apiResource = new ApiResource($fqcn, $apiResourceAttribute);
 
         $this->addFiltersToApiResource($apiResource);
 
@@ -38,27 +38,23 @@ class ApiResourceFactory
         return $apiResource;
     }
 
-    protected function getApiResourceAnnotation(string $fqcn): ?ApiResourceAnnotation
+    protected function getApiResourceAnnotation(string $fqcn): ?ApiResourceAttribute
     {
-        $apiResourceAnnotation = $this->annotationReader->getClassAnnotation(
+        return $this->apiConfigurationReader->getClassConfiguration(
             new \ReflectionClass($fqcn),
-            ApiResourceAnnotation::class
+            ApiResourceAttribute::class
         );
-
-        return $apiResourceAnnotation instanceof ApiResourceAnnotation ? $apiResourceAnnotation : null;
     }
 
     protected function addFiltersToApiResource(ApiResource $apiResource): void
     {
-        $filterAnnotations = array_filter(
-            $this->annotationReader->getClassAnnotations(new \ReflectionClass($apiResource->getEntity())),
-            static function ($annotation): bool {
-                return $annotation instanceof ApiFilterAnnotation;
-            }
+        $apiFilterAttributes = $this->apiConfigurationReader->getClassConfigurations(
+            new \ReflectionClass($apiResource->getEntity()),
+            ApiFilterAttribute::class
         );
 
-        foreach ($filterAnnotations as $filterAnnotation) {
-            foreach (ApiFilter::createFromAnnotations($filterAnnotation) as $apiFilter) {
+        foreach ($apiFilterAttributes as $apiFilterAttribute) {
+            foreach (ApiFilter::createFromAnnotations($apiFilterAttribute) as $apiFilter) {
                 $apiResource->addFilter($apiFilter);
             }
         }

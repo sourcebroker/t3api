@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Service;
 
-use Doctrine\Common\Annotations\AnnotationReader;
-use SourceBroker\T3api\Annotation\ORM\Cascade;
+use SourceBroker\T3api\Attribute\ORM\Cascade;
 
 class PropertyInfoService
 {
@@ -15,20 +14,12 @@ class PropertyInfoService
     public static function allowsCascadePersistence(string $className, string $propertyName): bool
     {
         try {
-            $annotationReader = new AnnotationReader();
             $reflectionClass = new \ReflectionClass($className);
             $propertyReflection = $reflectionClass->getProperty($propertyName);
-            $annotations = $annotationReader->getPropertyAnnotations($propertyReflection);
-            $cascadeAnnotations = array_filter(
-                $annotations,
-                static function ($annotation): bool {
-                    return $annotation instanceof Cascade;
-                }
-            );
+            $cascades = (new ApiConfigurationReader())->getPropertyConfigurations($propertyReflection, Cascade::class);
 
-            /** @var Cascade $cascadeAnnotation */
-            foreach ($cascadeAnnotations as $cascadeAnnotation) {
-                if (in_array('persist', $cascadeAnnotation->values, true)) {
+            foreach ($cascades as $cascade) {
+                if (in_array('persist', $cascade->values, true)) {
                     return true;
                 }
             }

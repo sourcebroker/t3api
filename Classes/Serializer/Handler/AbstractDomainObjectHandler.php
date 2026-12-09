@@ -7,7 +7,7 @@ namespace SourceBroker\T3api\Serializer\Handler;
 use JMS\Serializer\DeserializationContext;
 use JMS\Serializer\Metadata\PropertyMetadata;
 use JMS\Serializer\Visitor\DeserializationVisitorInterface;
-use SourceBroker\T3api\Annotation\ORM\Cascade;
+use SourceBroker\T3api\Attribute\ORM\Cascade;
 use SourceBroker\T3api\Exception\BadRequestException;
 use SourceBroker\T3api\Service\PropertyInfoService;
 use SourceBroker\T3api\Service\SerializerService;

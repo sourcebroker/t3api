@@ -38,7 +38,7 @@ If you find an error or something is missing, please: `Report a Problem
 
 
 T3api provides a REST API for Extbase models. API resources, their operations and filters are configured with
-annotations on the model class (or on a class extending a model of another extension, see :ref:`integration`), output
+PHP attributes or annotations on the model class (or on a class extending a model of another extension, see :ref:`integration`), output
 with serializer metadata in annotations or :ref:`YAML <serialization_yaml-metadata>`. Configuration options follow
 `API Platform <https://api-platform.com>`__ and responses use `JSON-LD <https://json-ld.org/>`__ /
 `Hydra <https://www.hydra-cg.com/>`__ format.

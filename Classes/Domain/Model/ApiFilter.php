@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Domain\Model;
 
-use SourceBroker\T3api\Annotation\ApiFilter as ApiFilterAnnotation;
+use SourceBroker\T3api\Attribute\ApiFilter as ApiFilterAnnotation;
 use SourceBroker\T3api\Filter\OrderFilter;
 
 class ApiFilter

@@ -12,6 +12,7 @@ use SourceBroker\T3api\Domain\Model\ResponseCacheSettings;
 use SourceBroker\T3api\Factory\ApiResourceFactory;
 use SourceBroker\T3api\Service\ApiResourceConfigurationValidator;
 use SourceBroker\T3api\Tests\Unit\Domain\Model\PaginationTest;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\AttributeBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\CacheableBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\OperationCacheableBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\PlainBook;
@@ -84,6 +85,18 @@ class ApiResourceFactoryTest extends UnitTestCase
 
         self::assertNotNull($apiResource);
         self::assertSame($apiResource, $capturedApiResource);
+    }
+
+    #[Test]
+    public function createApiResourceFromFqcnBuildsApiResourceFromAttributes(): void
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['pagination'] = PaginationTest::DEFAULT_API_RESOURCE_PAGINATION_ATTRIBUTES;
+
+        $apiResource = (new ApiResourceFactory(self::createStub(ApiResourceConfigurationValidator::class)))
+            ->createApiResourceFromFqcn(AttributeBook::class);
+
+        self::assertTrue($apiResource->getResponseCacheSettings()->isEnabled());
+        self::assertSame(3600, $apiResource->getResponseCacheSettings()->getLifetime());
     }
 
     /**
