@@ -4,27 +4,9 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Annotation\Serializer\Type;
 
-use SourceBroker\T3api\Serializer\Handler\RecordUriHandler;
+class_alias(\SourceBroker\T3api\Attribute\Serializer\Type\RecordUri::class, RecordUri::class);
 
-/**
- * @Annotation
- * @Target({"PROPERTY", "METHOD"})
- */
-class RecordUri implements TypeInterface
-{
-    /**
-     * @var string
-     * @Required
-     */
-    public $identifier;
-
-    public function getParams(): array
-    {
-        return [$this->identifier];
-    }
-
-    public function getName(): string
-    {
-        return RecordUriHandler::TYPE;
-    }
+// Declaration for class map generators and IDEs, the class itself is the alias above
+if (false) {
+    class RecordUri extends \SourceBroker\T3api\Attribute\Serializer\Type\RecordUri {}
 }

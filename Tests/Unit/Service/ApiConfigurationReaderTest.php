@@ -11,6 +11,8 @@ use SourceBroker\T3api\Attribute\ORM\Cascade;
 use SourceBroker\T3api\Filter\OrderFilter;
 use SourceBroker\T3api\Filter\SearchFilter;
 use SourceBroker\T3api\Service\ApiConfigurationReader;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\ApiResourceAnnotationBook;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\ApiResourceAttributeBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\AttributeBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\CacheableBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\DoubleConfiguredBook;
@@ -85,6 +87,27 @@ class ApiConfigurationReaderTest extends UnitTestCase
     public function cascadeIsEmptyWithoutConfiguration(): void
     {
         self::assertSame([], $this->getCascadeValues('title'));
+    }
+
+    #[Test]
+    public function configurationFromAttributesIsTheSameAsFromAnnotations(): void
+    {
+        $apiConfigurationReader = new ApiConfigurationReader();
+        $annotationClass = new \ReflectionClass(ApiResourceAnnotationBook::class);
+        $attributeClass = new \ReflectionClass(ApiResourceAttributeBook::class);
+
+        self::assertEquals(
+            $this->getApiResource(ApiResourceAnnotationBook::class),
+            $this->getApiResource(ApiResourceAttributeBook::class)
+        );
+        self::assertEquals(
+            $apiConfigurationReader->getClassConfigurations($annotationClass, ApiFilter::class),
+            $apiConfigurationReader->getClassConfigurations($attributeClass, ApiFilter::class)
+        );
+        self::assertEquals(
+            $apiConfigurationReader->getPropertyConfigurations($annotationClass->getProperty('category'), Cascade::class),
+            $apiConfigurationReader->getPropertyConfigurations($attributeClass->getProperty('category'), Cascade::class)
+        );
     }
 
     private function getApiResource(string $className): ?ApiResource

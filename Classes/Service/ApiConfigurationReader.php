@@ -63,16 +63,37 @@ class ApiConfigurationReader
      */
     public function getPropertyConfigurations(\ReflectionProperty $reflectionProperty, string $name): array
     {
-        return array_merge(
-            $this->getAttributes($reflectionProperty, $name),
-            $this->filterByName($this->annotationReader->getPropertyAnnotations($reflectionProperty), $name)
-        );
+        return $this->getMemberConfigurations($reflectionProperty, [$name]);
+    }
+
+    /**
+     * @param class-string[] $names
+     * @return object[]
+     */
+    public function getMemberConfigurations(\ReflectionProperty|\ReflectionMethod $reflector, array $names): array
+    {
+        // In order of declaration, as annotations
+        $configurations = [];
+        foreach ($reflector->getAttributes() as $attribute) {
+            foreach ($names as $name) {
+                if (is_a($attribute->getName(), $name, true)) {
+                    $configurations[] = $attribute->newInstance();
+                    break;
+                }
+            }
+        }
+
+        $annotations = $reflector instanceof \ReflectionProperty
+            ? $this->annotationReader->getPropertyAnnotations($reflector)
+            : $this->annotationReader->getMethodAnnotations($reflector);
+
+        return array_merge($configurations, $this->filterByNames($annotations, $names));
     }
 
     /**
      * `IS_INSTANCEOF` also matches attributes declared with the class name of old `Annotation` namespace.
      */
-    protected function getAttributes(\ReflectionClass|\ReflectionProperty $reflector, string $name): array
+    protected function getAttributes(\ReflectionClass|\ReflectionProperty|\ReflectionMethod $reflector, string $name): array
     {
         return array_map(
             static fn(\ReflectionAttribute $attribute): object => $attribute->newInstance(),
@@ -82,6 +103,22 @@ class ApiConfigurationReader
 
     protected function filterByName(array $annotations, string $name): array
     {
-        return array_values(array_filter($annotations, static fn(object $annotation): bool => $annotation instanceof $name));
+        return $this->filterByNames($annotations, [$name]);
+    }
+
+    protected function filterByNames(array $annotations, array $names): array
+    {
+        return array_values(array_filter(
+            $annotations,
+            static function (object $annotation) use ($names): bool {
+                foreach ($names as $name) {
+                    if ($annotation instanceof $name) {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        ));
     }
 }

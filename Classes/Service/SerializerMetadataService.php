@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Service;
 
-use Doctrine\Common\Annotations\AnnotationReader;
-use SourceBroker\T3api\Annotation\Serializer\Exclude;
-use SourceBroker\T3api\Annotation\Serializer\Groups;
-use SourceBroker\T3api\Annotation\Serializer\MaxDepth;
-use SourceBroker\T3api\Annotation\Serializer\ReadOnlyProperty;
-use SourceBroker\T3api\Annotation\Serializer\SerializedName;
-use SourceBroker\T3api\Annotation\Serializer\Type\TypeInterface;
-use SourceBroker\T3api\Annotation\Serializer\VirtualProperty;
+use SourceBroker\T3api\Attribute\Serializer\Exclude;
+use SourceBroker\T3api\Attribute\Serializer\Groups;
+use SourceBroker\T3api\Attribute\Serializer\MaxDepth;
+use SourceBroker\T3api\Attribute\Serializer\ReadOnlyProperty;
+use SourceBroker\T3api\Attribute\Serializer\SerializedName;
+use SourceBroker\T3api\Attribute\Serializer\Type\TypeInterface;
+use SourceBroker\T3api\Attribute\Serializer\VirtualProperty;
 use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
 use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
 use Symfony\Component\PropertyInfo\PropertyTypeExtractorInterface;
@@ -20,6 +19,16 @@ use Symfony\Component\Yaml\Yaml;
 
 class SerializerMetadataService
 {
+    protected const CONFIGURATIONS = [
+        Exclude::class,
+        Groups::class,
+        MaxDepth::class,
+        ReadOnlyProperty::class,
+        SerializedName::class,
+        TypeInterface::class,
+        VirtualProperty::class,
+    ];
+
     /**
      * @var string[]
      */
@@ -111,11 +120,11 @@ class SerializerMetadataService
      */
     protected static function getForClass(\ReflectionClass $reflectionClass): array
     {
-        $annotationReader = new AnnotationReader();
+        $apiConfigurationReader = new ApiConfigurationReader();
 
         return [
-            'properties' => self::getProperties($reflectionClass, $annotationReader),
-            'virtual_properties' => self::getVirtualProperties($reflectionClass, $annotationReader),
+            'properties' => self::getProperties($reflectionClass, $apiConfigurationReader),
+            'virtual_properties' => self::getVirtualProperties($reflectionClass, $apiConfigurationReader),
         ];
     }
 
@@ -138,13 +147,13 @@ class SerializerMetadataService
 
     protected static function getProperties(
         \ReflectionClass $reflectionClass,
-        AnnotationReader $annotationReader
+        ApiConfigurationReader $apiConfigurationReader
     ): array {
         $properties = [];
 
         foreach ($reflectionClass->getProperties() as $reflectionProperty) {
             $properties[$reflectionProperty->getName()] = self::getPropertyMetadataFromAnnotations(
-                $annotationReader->getPropertyAnnotations($reflectionProperty)
+                $apiConfigurationReader->getMemberConfigurations($reflectionProperty, self::CONFIGURATIONS)
             );
             if (empty($properties[$reflectionProperty->getName()]['type'])) {
                 $type = self::getPropertyType($reflectionClass->getName(), $reflectionProperty->getName());
@@ -160,13 +169,16 @@ class SerializerMetadataService
 
     protected static function getVirtualProperties(
         \ReflectionClass $reflectionClass,
-        AnnotationReader $annotationReader
+        ApiConfigurationReader $apiConfigurationReader
     ): array {
         $virtualProperties = [];
 
         foreach ($reflectionClass->getMethods(\ReflectionMethod::IS_PUBLIC) as $reflectionMethod) {
-            /** @var VirtualProperty $virtualProperty */
-            $virtualProperty = $annotationReader->getMethodAnnotation($reflectionMethod, VirtualProperty::class);
+            $configurations = $apiConfigurationReader->getMemberConfigurations($reflectionMethod, self::CONFIGURATIONS);
+            $virtualProperty = array_values(array_filter(
+                $configurations,
+                static fn(object $configuration): bool => $configuration instanceof VirtualProperty
+            ))[0] ?? null;
 
             if (!$virtualProperty instanceof VirtualProperty) {
                 continue;
@@ -189,7 +201,7 @@ class SerializerMetadataService
                     'name' => $propertyName,
                     'serialized_name' => $propertyName,
                 ],
-                self::getPropertyMetadataFromAnnotations($annotationReader->getMethodAnnotations($reflectionMethod))
+                self::getPropertyMetadataFromAnnotations($configurations)
             );
 
             if (empty($virtualProperties[$reflectionMethod->getName()]['type'])) {

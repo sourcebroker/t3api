@@ -124,8 +124,9 @@ After flushing caches the items are available under ``https://example.com/_api/i
 Attributes and annotations
 ++++++++++++++++++++++++++
 
-``ApiResource``, ``ApiFilter`` and ``ORM\Cascade`` can be used as PHP attributes or as annotations. Both take the
-same options, attributes use PHP arrays instead of ``{}``. Examples in this documentation use annotations, the same
+``ApiResource``, ``ApiFilter``, ``ORM\Cascade`` and serializer metadata (``Serializer\Groups``,
+``Serializer\VirtualProperty``, ``Serializer\Type\Image`` and others) can be used as PHP attributes or as
+annotations. Both take the same options, attributes use PHP arrays instead of ``{}``. Examples in this documentation use annotations, the same
 resource configured with an annotation looks like this:
 
 .. code-block:: php
@@ -158,9 +159,9 @@ repeated:
     #[ApiFilter(SearchFilter::class, properties: ['title' => 'partial'])]
     #[ApiFilter(OrderFilter::class, properties: ['title', 'datetime'])]
 
-A class can not declare ``ApiResource`` both as attribute and as annotation. Filters and cascade of both kinds are
+A class can not declare ``ApiResource`` both as attribute and as annotation. Other attributes and annotations are
 merged. Classes of namespace ``SourceBroker\T3api\Annotation`` used before are aliases of classes of namespace
-``SourceBroker\T3api\Attribute`` and still work. Serializer metadata is configured with annotations or YAML, see
+``SourceBroker\T3api\Attribute`` and still work. Serializer metadata can be also configured with YAML, see
 :ref:`serialization`.
 
 .. admonition:: Real examples. Run "ddev restart && ddev ci 14" and try those links below.

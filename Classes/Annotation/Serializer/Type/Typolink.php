@@ -4,21 +4,9 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Annotation\Serializer\Type;
 
-use SourceBroker\T3api\Serializer\Handler\TypolinkHandler;
+class_alias(\SourceBroker\T3api\Attribute\Serializer\Type\Typolink::class, Typolink::class);
 
-/**
- * @Annotation
- * @Target({"PROPERTY", "METHOD"})
- */
-class Typolink implements TypeInterface
-{
-    public function getParams(): array
-    {
-        return [];
-    }
-
-    public function getName(): string
-    {
-        return TypolinkHandler::TYPE;
-    }
+// Declaration for class map generators and IDEs, the class itself is the alias above
+if (false) {
+    class Typolink extends \SourceBroker\T3api\Attribute\Serializer\Type\Typolink {}
 }

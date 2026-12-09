@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Exception;
 
-use SourceBroker\T3api\Annotation\Serializer\Exclude;
-use SourceBroker\T3api\Annotation\Serializer\VirtualProperty;
+use SourceBroker\T3api\Attribute\Serializer\Exclude;
+use SourceBroker\T3api\Attribute\Serializer\VirtualProperty;
 use SourceBroker\T3api\OpenApi\Contracts\SchemaContract;
 use SourceBroker\T3api\OpenApi\Objects\MediaType;
 use SourceBroker\T3api\OpenApi\Objects\Response as OpenApiResponse;
@@ -15,9 +15,7 @@ use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 
 abstract class AbstractException extends \Exception implements ExceptionInterface
 {
-    /**
-     * @Exclude
-     */
+    #[Exclude]
     protected string $title;
 
     /**
@@ -62,25 +60,19 @@ abstract class AbstractException extends \Exception implements ExceptionInterfac
         return Response::HTTP_INTERNAL_SERVER_ERROR;
     }
 
-    /**
-     * @VirtualProperty("hydra:title")
-     */
+    #[VirtualProperty('hydra:title')]
     public function getTitle(): string
     {
         return $this->title ?? Response::$statusTexts[$this->getStatusCode()] ?? '';
     }
 
-    /**
-     * @VirtualProperty("hydra:code")
-     */
+    #[VirtualProperty('hydra:code')]
     public function getExceptionCode(): int
     {
         return $this->getCode();
     }
 
-    /**
-     * @VirtualProperty("hydra:description")
-     */
+    #[VirtualProperty('hydra:description')]
     public function getDescription(): string
     {
         return $this->message ?? '';

@@ -4,46 +4,9 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Annotation\Serializer\Type;
 
-use SourceBroker\T3api\Serializer\Handler\ImageHandler;
+class_alias(\SourceBroker\T3api\Attribute\Serializer\Type\Image::class, Image::class);
 
-/**
- * @Annotation
- * @Target({"PROPERTY", "METHOD"})
- */
-class Image implements TypeInterface
-{
-    /**
-     * @var mixed
-     */
-    public $width;
-
-    /**
-     * @var mixed
-     */
-    public $height;
-
-    /**
-     * @var mixed
-     */
-    public $maxWidth;
-
-    /**
-     * @var mixed
-     */
-    public $maxHeight;
-
-    /**
-     * @var string
-     */
-    public $cropVariant;
-
-    public function getParams(): array
-    {
-        return [$this->width, $this->height, $this->maxWidth, $this->maxHeight, $this->cropVariant];
-    }
-
-    public function getName(): string
-    {
-        return ImageHandler::TYPE;
-    }
+// Declaration for class map generators and IDEs, the class itself is the alias above
+if (false) {
+    class Image extends \SourceBroker\T3api\Attribute\Serializer\Type\Image {}
 }

@@ -6,6 +6,7 @@ namespace T3apiTests\FunctionalTest\Domain\Model;
 
 use SourceBroker\T3api\Annotation\ApiResource;
 use SourceBroker\T3api\Annotation as T3api;
+use SourceBroker\T3api\Attribute\Serializer\VirtualProperty;
 
 /**
  * @ApiResource(
@@ -37,9 +38,7 @@ use SourceBroker\T3api\Annotation as T3api;
  */
 class File extends \TYPO3\CMS\Extbase\Domain\Model\File
 {
-    /**
-     * @T3api\Serializer\VirtualProperty("url")
-     */
+    #[VirtualProperty('url')]
     public function getUrl(): ?string
     {
         return $this->getOriginalResource()->getPublicUrl();

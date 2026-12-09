@@ -7,38 +7,32 @@ T3api uses `JMS serializer <https://jmsyst.com/libs/serializer>`__ to turn Extba
 
 Serialization of a class can be configured in two ways:
 
-- **Annotations** in the model class - the best option for models you own. T3api delivers its own set of annotations in namespace ``\SourceBroker\T3api\Annotation\Serializer`` (``Groups``, ``SerializedName``, ``VirtualProperty``, ``Exclude``, ``ReadOnlyProperty``, ``MaxDepth`` and types in ``Type\*``).
+- **PHP attributes or annotations** in the model class - the best option for models you own. T3api delivers its own set of attributes in namespace ``\SourceBroker\T3api\Attribute\Serializer`` (``Groups``, ``SerializedName``, ``VirtualProperty``, ``Exclude``, ``ReadOnlyProperty``, ``MaxDepth`` and types in ``Type\*``), which can be used also as annotations, see :ref:`getting-started_attributes-and-annotations`.
 - **YAML metadata** - for classes you can not change (e.g. models of 3rd party extensions or TYPO3 core). See :ref:`serialization_yaml-metadata`.
 
 Both sources are merged, so you can mix them freely.
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
 
-   /**
-    * @T3api\ApiResource(
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/items",
-    *              "normalizationContext"={
-    *                  "groups"={"api_get_collection_item"}
-    *              },
-    *          },
-    *     },
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/items',
+               'normalizationContext' => [
+                   'groups' => ['api_get_collection_item'],
+               ],
+           ],
+       ],
+   )]
    class Item extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
    {
-       /**
-        * @T3api\Serializer\Groups({"api_get_collection_item"})
-        */
+       #[T3api\Serializer\Groups(['api_get_collection_item'])]
        protected string $title = '';
 
-       /**
-        * @T3api\Serializer\VirtualProperty("titleLength")
-        * @T3api\Serializer\Groups({"api_get_collection_item"})
-        */
+       #[T3api\Serializer\VirtualProperty('titleLength')]
+       #[T3api\Serializer\Groups(['api_get_collection_item'])]
        public function getTitleLength(): int
        {
            return mb_strlen($this->title);

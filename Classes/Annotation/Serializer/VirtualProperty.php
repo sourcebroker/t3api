@@ -4,14 +4,9 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Annotation\Serializer;
 
-/**
- * @Annotation
- * @Target({"METHOD"})
- */
-class VirtualProperty
-{
-    /**
-     * @var string
-     */
-    public $name;
+class_alias(\SourceBroker\T3api\Attribute\Serializer\VirtualProperty::class, VirtualProperty::class);
+
+// Declaration for class map generators and IDEs, the class itself is the alias above
+if (false) {
+    class VirtualProperty extends \SourceBroker\T3api\Attribute\Serializer\VirtualProperty {}
 }

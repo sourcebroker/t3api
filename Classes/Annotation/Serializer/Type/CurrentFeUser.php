@@ -4,51 +4,9 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Annotation\Serializer\Type;
 
-use SourceBroker\T3api\Serializer\Handler\CurrentFeUserHandler;
+class_alias(\SourceBroker\T3api\Attribute\Serializer\Type\CurrentFeUser::class, CurrentFeUser::class);
 
-/**
- * @Annotation
- * @Target({"PROPERTY"})
- */
-class CurrentFeUser implements TypeInterface
-{
-    protected string $feUserClass;
-
-    public function __construct($options = [])
-    {
-        if (!is_string($options['value'] ?? null)) {
-            throw new \InvalidArgumentException(
-                sprintf(
-                    '`%s` Annotation needs a value representing the fe user class.',
-                    self::class
-                ),
-                1609190297409
-            );
-        }
-
-        $feUserClass = $options['value'];
-
-        if (!class_exists($feUserClass)) {
-            throw new \InvalidArgumentException(
-                sprintf(
-                    'Class `%s` which should represent the fe user for `%s` does not exist.',
-                    $feUserClass,
-                    self::class
-                ),
-                1609190501468
-            );
-        }
-
-        $this->feUserClass = $options['value'];
-    }
-
-    public function getParams(): array
-    {
-        return [$this->feUserClass];
-    }
-
-    public function getName(): string
-    {
-        return CurrentFeUserHandler::TYPE;
-    }
+// Declaration for class map generators and IDEs, the class itself is the alias above
+if (false) {
+    class CurrentFeUser extends \SourceBroker\T3api\Attribute\Serializer\Type\CurrentFeUser {}
 }

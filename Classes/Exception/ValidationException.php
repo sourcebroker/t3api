@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Exception;
 
-use SourceBroker\T3api\Annotation\Serializer\Exclude;
-use SourceBroker\T3api\Annotation\Serializer\VirtualProperty;
+use SourceBroker\T3api\Attribute\Serializer\Exclude;
+use SourceBroker\T3api\Attribute\Serializer\VirtualProperty;
 use SourceBroker\T3api\OpenApi\Objects\Response as OpenApiResponse;
 use SourceBroker\T3api\OpenApi\Objects\Schema;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,9 +14,7 @@ use TYPO3\CMS\Extbase\Error\Result;
 
 class ValidationException extends AbstractException implements OpenApiSupportingExceptionInterface
 {
-    /**
-     * @Exclude
-     */
+    #[Exclude]
     protected Result $validationResult;
 
     public static function getOpenApiResponse(): OpenApiResponse
@@ -49,9 +47,7 @@ class ValidationException extends AbstractException implements OpenApiSupporting
         parent::__construct(self::translate('exception.validation.description'), $code);
     }
 
-    /**
-     * @VirtualProperty("violations")
-     */
+    #[VirtualProperty('violations')]
     public function getViolations(): array
     {
         return $this->getViolationsRecursive($this->validationResult);
