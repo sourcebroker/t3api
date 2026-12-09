@@ -110,6 +110,62 @@ class ApiConfigurationReaderTest extends UnitTestCase
         );
     }
 
+    #[Test]
+    public function annotationsTriggerDeprecation(): void
+    {
+        $apiConfigurationReader = new ApiConfigurationReader();
+        $reflectionClass = new \ReflectionClass(ApiResourceAnnotationBook::class);
+
+        $deprecations = $this->collectDeprecations(static function () use ($apiConfigurationReader, $reflectionClass): void {
+            $apiConfigurationReader->getClassConfiguration($reflectionClass, ApiResource::class);
+            $apiConfigurationReader->getClassConfigurations($reflectionClass, ApiFilter::class);
+            $apiConfigurationReader->getPropertyConfigurations($reflectionClass->getProperty('category'), Cascade::class);
+        });
+
+        self::assertCount(5, $deprecations);
+        self::assertStringContainsString('`' . ApiResource::class . '` of `' . ApiResourceAnnotationBook::class . '`', $deprecations[0]);
+        self::assertStringContainsString('`' . Cascade::class . '` of `' . ApiResourceAnnotationBook::class . '::$category`', $deprecations[4]);
+    }
+
+    #[Test]
+    public function attributesDoNotTriggerDeprecation(): void
+    {
+        $apiConfigurationReader = new ApiConfigurationReader();
+        $reflectionClass = new \ReflectionClass(ApiResourceAttributeBook::class);
+
+        $deprecations = $this->collectDeprecations(static function () use ($apiConfigurationReader, $reflectionClass): void {
+            $apiConfigurationReader->getClassConfiguration($reflectionClass, ApiResource::class);
+            $apiConfigurationReader->getClassConfigurations($reflectionClass, ApiFilter::class);
+            $apiConfigurationReader->getPropertyConfigurations($reflectionClass->getProperty('category'), Cascade::class);
+        });
+
+        self::assertSame([], $deprecations);
+    }
+
+    /**
+     * @return string[] Deprecations of annotations
+     */
+    private function collectDeprecations(callable $callback): array
+    {
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $message) use (&$deprecations): bool {
+            // Deprecations of old class names are triggered only on first autoload in the process
+            if (str_starts_with($message, 'Annotation `')) {
+                $deprecations[] = $message;
+            }
+
+            return true;
+        }, E_USER_DEPRECATED);
+
+        try {
+            $callback();
+        } finally {
+            restore_error_handler();
+        }
+
+        return $deprecations;
+    }
+
     private function getApiResource(string $className): ?ApiResource
     {
         return (new ApiConfigurationReader())->getClassConfiguration(

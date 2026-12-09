@@ -164,6 +164,57 @@ merged. Classes of namespace ``SourceBroker\T3api\Annotation`` used before are a
 ``SourceBroker\T3api\Attribute`` and still work. Serializer metadata can be also configured with YAML, see
 :ref:`serialization`.
 
+.. important::
+
+   Annotations and classes of namespace ``SourceBroker\T3api\Annotation`` are deprecated and will be removed in
+   t3api 6.0. Each of them triggers a deprecation (``E_USER_DEPRECATED``) with the class or property where it is used,
+   see deprecation log of TYPO3.
+
+.. _getting-started_migration-from-annotations:
+
+Migration from annotations
+--------------------------
+
+Annotations can be changed to attributes with `Rector <https://getrector.com>`__:
+
+.. code-block:: php
+   :caption: rector.php
+
+   use Rector\Config\RectorConfig;
+   use Rector\Php80\Rector\Class_\AnnotationToAttributeRector;
+   use Rector\Php80\ValueObject\AnnotationToAttribute;
+   use Rector\Renaming\Rector\Name\RenameClassRector;
+
+   $classes = [
+       'ApiResource', 'ApiFilter', 'ORM\Cascade',
+       'Serializer\Exclude', 'Serializer\Groups', 'Serializer\MaxDepth', 'Serializer\ReadOnlyProperty',
+       'Serializer\SerializedName', 'Serializer\VirtualProperty',
+       'Serializer\Type\CurrentFeUser', 'Serializer\Type\Image', 'Serializer\Type\PasswordHash',
+       'Serializer\Type\RecordUri', 'Serializer\Type\Rte', 'Serializer\Type\Typolink',
+   ];
+
+   return RectorConfig::configure()
+       ->withPaths([__DIR__ . '/packages'])
+       ->withConfiguredRule(AnnotationToAttributeRector::class, array_map(
+           static fn(string $class): AnnotationToAttribute => new AnnotationToAttribute(
+               'SourceBroker\T3api\Annotation\\' . $class,
+               'SourceBroker\T3api\Attribute\\' . $class
+           ),
+           $classes
+       ))
+       ->withConfiguredRule(RenameClassRector::class, array_combine(
+           array_map(static fn(string $class): string => 'SourceBroker\T3api\Annotation\\' . $class, $classes),
+           array_map(static fn(string $class): string => 'SourceBroker\T3api\Attribute\\' . $class, $classes)
+       ));
+
+Notes:
+
+- Rector skips annotations without arguments and with a namespace in the name, e.g. ``@T3api\Serializer\Type\Rte``.
+  Add parentheses before the migration: ``@T3api\Serializer\Type\Rte()``.
+- Rector writes attributes in one line, format them with your code style tool.
+- Own serializer types implementing ``TypeInterface`` need ``#[\Attribute]`` and a constructor with named parameters,
+  see ``SourceBroker\T3api\Attribute\Serializer\Type\Image``.
+
 .. admonition:: Real examples. Run "ddev restart && ddev ci 14" and try those links below.
 
    Testing instance uses ``EXT:t3apinews`` which exposes ``EXT:news`` records as API resources.

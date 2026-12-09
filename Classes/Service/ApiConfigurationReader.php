@@ -40,6 +40,10 @@ class ApiConfigurationReader
             );
         }
 
+        if ($annotation !== null) {
+            $this->triggerAnnotationDeprecation([$annotation], $reflectionClass->getName());
+        }
+
         return $attributes[0] ?? $annotation;
     }
 
@@ -50,10 +54,10 @@ class ApiConfigurationReader
      */
     public function getClassConfigurations(\ReflectionClass $reflectionClass, string $name): array
     {
-        return array_merge(
-            $this->getAttributes($reflectionClass, $name),
-            $this->filterByName($this->annotationReader->getClassAnnotations($reflectionClass), $name)
-        );
+        $annotations = $this->filterByName($this->annotationReader->getClassAnnotations($reflectionClass), $name);
+        $this->triggerAnnotationDeprecation($annotations, $reflectionClass->getName());
+
+        return array_merge($this->getAttributes($reflectionClass, $name), $annotations);
     }
 
     /**
@@ -83,11 +87,19 @@ class ApiConfigurationReader
             }
         }
 
-        $annotations = $reflector instanceof \ReflectionProperty
-            ? $this->annotationReader->getPropertyAnnotations($reflector)
-            : $this->annotationReader->getMethodAnnotations($reflector);
+        $annotations = $this->filterByNames(
+            $reflector instanceof \ReflectionProperty
+                ? $this->annotationReader->getPropertyAnnotations($reflector)
+                : $this->annotationReader->getMethodAnnotations($reflector),
+            $names
+        );
+        $this->triggerAnnotationDeprecation(
+            $annotations,
+            $reflector->getDeclaringClass()->getName()
+                . ($reflector instanceof \ReflectionProperty ? '::$' . $reflector->getName() : '::' . $reflector->getName() . '()')
+        );
 
-        return array_merge($configurations, $this->filterByNames($annotations, $names));
+        return array_merge($configurations, $annotations);
     }
 
     /**
@@ -99,6 +111,20 @@ class ApiConfigurationReader
             static fn(\ReflectionAttribute $attribute): object => $attribute->newInstance(),
             $reflector->getAttributes($name, \ReflectionAttribute::IS_INSTANCEOF)
         );
+    }
+
+    protected function triggerAnnotationDeprecation(array $annotations, string $location): void
+    {
+        foreach ($annotations as $annotation) {
+            trigger_error(
+                sprintf(
+                    'Annotation `%s` of `%s` is deprecated and will be removed in t3api 6.0, use it as PHP attribute instead.',
+                    get_class($annotation),
+                    $location
+                ),
+                E_USER_DEPRECATED
+            );
+        }
     }
 
     protected function filterByName(array $annotations, string $name): array

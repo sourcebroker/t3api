@@ -12,6 +12,11 @@ parameters:
     - Configuration
     - Tests
 
+  # @todo Remove when deprecated aliases of `Annotation` namespace are removed in t3api 6.0
+  excludePaths:
+    analyse:
+      - Classes/Annotation
+
   ignoreErrors:
     # @todo This ignoreError can be removed when support for TYPO3 v12 is dropped
     -
