@@ -24,26 +24,23 @@ Syntax: ``?property[<lt|gt|lte|gte|between>]=value``
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
    use SourceBroker\T3api\Filter\RangeFilter;
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/news/news",
-    *          },
-    *     },
-    * )
-    *
-    * @T3api\ApiFilter(
-    *     RangeFilter::class,
-    *     properties={
-    *          "datetime": "datetime",
-    *          "uid": "int",
-    *     },
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/news/news',
+           ],
+       ],
+   )]
+   #[T3api\ApiFilter(
+       RangeFilter::class,
+       properties: [
+           'datetime' => 'datetime',
+           'uid' => 'int',
+       ],
+   )]
    class News extends \GeorgRinger\News\Domain\Model\News
    {
    }

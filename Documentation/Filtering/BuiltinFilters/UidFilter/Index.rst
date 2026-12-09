@@ -15,23 +15,17 @@ Syntax: ``?property=<int>`` or ``?property[]=<int>&property[]=<int>``.
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
    use SourceBroker\T3api\Filter\UidFilter;
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/news/news",
-    *          },
-    *     },
-    * )
-    *
-    * @T3api\ApiFilter(
-    *     UidFilter::class,
-    *     properties={"uid"},
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/news/news',
+           ],
+       ],
+   )]
+   #[T3api\ApiFilter(UidFilter::class, properties: ['uid'])]
    class News extends \GeorgRinger\News\Domain\Model\News
    {
    }

@@ -83,27 +83,25 @@ Default values are kept in ``$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['pa
 Resource specific configuration
 ================================
 
-Each of the settings can be overridden for a single resource in ``attributes`` of ``ApiResource`` annotation. Example below is the configuration used by news resource in testing instance:
+Each of the settings can be overridden for a single resource in ``attributes`` of ``ApiResource`` attribute. Example below is the configuration used by news resource in testing instance:
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
 
-   /**
-    * @T3api\ApiResource(
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/news/news",
-    *          },
-    *     },
-    *     attributes={
-    *          "pagination_client_enabled"=true,
-    *          "pagination_items_per_page"=20,
-    *          "maximum_items_per_page"=100,
-    *          "pagination_client_items_per_page"=true,
-    *     }
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/news/news',
+           ],
+       ],
+       attributes: [
+           'pagination_client_enabled' => true,
+           'pagination_items_per_page' => 20,
+           'maximum_items_per_page' => 100,
+           'pagination_client_items_per_page' => true,
+       ],
+   )]
    class News extends \GeorgRinger\News\Domain\Model\News
    {
    }

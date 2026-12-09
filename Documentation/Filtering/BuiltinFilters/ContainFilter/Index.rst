@@ -13,23 +13,17 @@ When multiple values are passed then items which contain **any** of the values a
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
    use SourceBroker\T3api\Filter\ContainFilter;
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/users",
-    *          },
-    *     },
-    * )
-    *
-    * @T3api\ApiFilter(
-    *     ContainFilter::class,
-    *     properties={"usergroup"}
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/users',
+           ],
+       ],
+   )]
+   #[T3api\ApiFilter(ContainFilter::class, properties: ['usergroup'])]
    class User extends \TYPO3\CMS\Extbase\Domain\Model\FrontendUser
    {
    }

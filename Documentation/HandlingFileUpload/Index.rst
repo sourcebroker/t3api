@@ -15,18 +15,16 @@ To create uploadable resource it is needed to create ``POST`` endpoint for resou
    declare(strict_types=1);
    namespace Vendor\Users\Domain\Model;
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "post"={
-    *              "path"="/files",
-    *              "method"="POST",
-    *          },
-    *     }
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'post' => [
+               'path' => '/files',
+               'method' => 'POST',
+           ],
+       ],
+   )]
    class File extends \TYPO3\CMS\Extbase\Domain\Model\File
    {
    }
@@ -50,30 +48,28 @@ There is plenty configuration options which allows you to customize upload endpo
    declare(strict_types=1);
    namespace Vendor\Users\Domain\Model;
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "post"={
-    *              "path"="/files",
-    *              "method"="POST",
-    *          },
-    *     },
-    *     attributes={
-    *          "upload"={
-    *              "folder"="1:/user_upload/",
-    *              "allowedFileExtensions"={"jpg", "jpeg", "png"},
-    *              "conflictMode"="rename",
-    *          }
-    *     }
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'post' => [
+               'path' => '/files',
+               'method' => 'POST',
+           ],
+       ],
+       attributes: [
+           'upload' => [
+               'folder' => '1:/user_upload/',
+               'allowedFileExtensions' => ['jpg', 'jpeg', 'png'],
+               'conflictMode' => 'rename',
+           ],
+       ],
+   )]
    class File extends \TYPO3\CMS\Extbase\Domain\Model\File
    {
    }
 
-Settings of the resource apply to all its operations. An operation can override single settings in its own ``attributes={"upload"={...}}``.
+Settings of the resource apply to all its operations. An operation can override single settings in its own ``'attributes' => ['upload' => [...]]``.
 
 Configuring TCA
 ================
@@ -176,7 +172,7 @@ it, see :ref:`handling_file_upload_file_token`. If you would like to save any ot
       ]
    }
 
-Custom file reference class is handled in the same way as the default one - t3api supports every class which extends ``TYPO3\CMS\Extbase\Domain\Model\FileReference``. Make sure that the property type points to your class (in annotation or :ref:`YAML metadata <serialization_yaml-metadata>`), e.g. ``ObjectStorage<SourceBroker\T3apinews\Domain\Model\FileReference>`` for ``falMedia`` in testing instance.
+Custom file reference class is handled in the same way as the default one - t3api supports every class which extends ``TYPO3\CMS\Extbase\Domain\Model\FileReference``. Make sure that the property type points to your class (in attribute or :ref:`YAML metadata <serialization_yaml-metadata>`), e.g. ``ObjectStorage<SourceBroker\T3apinews\Domain\Model\FileReference>`` for ``falMedia`` in testing instance.
 
 .. _handling_file_upload_file_token:
 
@@ -225,31 +221,25 @@ returned is decided by the operation (filters, custom handler) and who can call 
 
 .. code-block:: php
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/avatars",
-    *              "normalizationContext"={
-    *                  "fileTokens"=true
-    *              }
-    *          },
-    *     }
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/avatars',
+               'normalizationContext' => [
+                   'fileTokens' => true,
+               ],
+           ],
+       ],
+   )]
    class Avatar extends \TYPO3\CMS\Extbase\Domain\Model\File
    {
-       /**
-        * @T3api\Serializer\VirtualProperty("url")
-        */
+       #[T3api\Serializer\VirtualProperty('url')]
        public function getUrl(): ?string
        {
            return $this->getOriginalResource()->getPublicUrl();
        }
 
-       /**
-        * @T3api\Serializer\VirtualProperty("name")
-        */
+       #[T3api\Serializer\VirtualProperty('name')]
        public function getName(): string
        {
            return $this->getOriginalResource()->getName();
@@ -319,20 +309,17 @@ To remove existing file reference it is needed to send value `0`. **Because of e
    declare(strict_types=1);
    namespace Vendor\User\Domain\Model;
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
    use TYPO3\CMS\Extbase\Domain\Model\FileReference;
 
-   /**
-    * @T3api\ApiResource (
-    *     itemOperations={
-    *          "patch"={
-    *              "path"="/users/{id}",
-    *              "method"="PATCH",
-    *          }
-    *     },
-    * )
-    */
-
+   #[T3api\ApiResource(
+       itemOperations: [
+           'patch' => [
+               'path' => '/users/{id}',
+               'method' => 'PATCH',
+           ],
+       ],
+   )]
    class User extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
    {
        /**
@@ -369,19 +356,17 @@ To remove collection file reference it is needed to send array with new elements
    declare(strict_types=1);
    namespace Vendor\News\Domain\Model;
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
    use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 
-   /**
-    * @T3api\ApiResource (
-    *     itemOperations={
-    *          "patch"={
-    *              "path"="/news/{id}",
-    *              "method"="PATCH",
-    *          },
-    *     }
-    * )
-    */
+   #[T3api\ApiResource(
+       itemOperations: [
+           'patch' => [
+               'path' => '/news/{id}',
+               'method' => 'PATCH',
+           ],
+       ],
+   )]
    class News extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
    {
        /**
@@ -439,26 +424,24 @@ Keeping name of the file uploaded by client sometimes may not be wanted - as dev
    declare(strict_types=1);
    namespace Vendor\Users\Domain\Model;
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "post"={
-    *              "path"="/files",
-    *              "method"="POST",
-    *          },
-    *     },
-    *     attributes={
-    *          "upload"={
-    *              "folder"="1:/user_upload/",
-    *              "allowedFileExtensions"={"jpg", "jpeg", "png"},
-    *              "conflictMode"="rename",
-    *              "filenameMask"="static-prefix-[filenameHash][extensionWithDot]",
-    *          }
-    *     }
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'post' => [
+               'path' => '/files',
+               'method' => 'POST',
+           ],
+       ],
+       attributes: [
+           'upload' => [
+               'folder' => '1:/user_upload/',
+               'allowedFileExtensions' => ['jpg', 'jpeg', 'png'],
+               'conflictMode' => 'rename',
+               'filenameMask' => 'static-prefix-[filenameHash][extensionWithDot]',
+           ],
+       ],
+   )]
    class File extends \TYPO3\CMS\Extbase\Domain\Model\File
    {
    }
@@ -478,28 +461,26 @@ It is possible to customize hash algorithm used to generate ``contentHash`` and 
    declare(strict_types=1);
    namespace Vendor\Users\Domain\Model;
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "post"={
-    *              "path"="/files",
-    *              "method"="POST",
-    *          },
-    *     },
-    *     attributes={
-    *          "upload"={
-    *              "folder"="1:/user_upload/",
-    *              "allowedFileExtensions"={"jpg", "jpeg", "png"},
-    *              "conflictMode"="rename",
-    *              "filenameMask"="static-prefix-[filenameHash]-[contentHash][extensionWithDot]",
-    *              "contentHashAlgorithm"="sha1",
-    *              "filenameHashAlgorithm"="sha1",
-    *          }
-    *     }
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'post' => [
+               'path' => '/files',
+               'method' => 'POST',
+           ],
+       ],
+       attributes: [
+           'upload' => [
+               'folder' => '1:/user_upload/',
+               'allowedFileExtensions' => ['jpg', 'jpeg', 'png'],
+               'conflictMode' => 'rename',
+               'filenameMask' => 'static-prefix-[filenameHash]-[contentHash][extensionWithDot]',
+               'contentHashAlgorithm' => 'sha1',
+               'filenameHashAlgorithm' => 'sha1',
+           ],
+       ],
+   )]
    class File extends \TYPO3\CMS\Extbase\Domain\Model\File
    {
    }

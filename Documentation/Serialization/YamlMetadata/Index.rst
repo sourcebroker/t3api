@@ -4,7 +4,7 @@
 Yaml metadata
 =============
 
-Serialization of your own models is usually configured with t3api annotations (``@T3api\Serializer\Groups`` etc.) directly in the model. It is not possible for classes you do not own - e.g. models of 3rd party extensions (``EXT:news``) or TYPO3 core. For such classes serialization metadata can be defined in YAML files.
+Serialization of your own models is usually configured with t3api attributes (``#[T3api\Serializer\Groups]`` etc.) directly in the model. It is not possible for classes you do not own - e.g. models of 3rd party extensions (``EXT:news``) or TYPO3 core. For such classes serialization metadata can be defined in YAML files.
 
 YAML files are read from directories registered in ``$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['serializerMetadataDirs']``. Register your directory in ``ext_localconf.php``:
 
@@ -50,7 +50,7 @@ With such configuration:
 Metadata merging
 =================
 
-YAML metadata are merged with annotations of the class - values from YAML win. If the same key is set in more than one YAML file, files from directories registered later win (``array_replace_recursive``). It means that you can change metadata delivered by t3api or by other extensions - e.g. remove a property from serialization:
+YAML metadata are merged with attributes of the class - values from YAML win. If the same key is set in more than one YAML file, files from directories registered later win (``array_replace_recursive``). It means that you can change metadata delivered by t3api or by other extensions - e.g. remove a property from serialization:
 
 .. code-block:: yaml
 

@@ -188,19 +188,14 @@ A ready-made base class using this seam is :ref:`AbstractOrderedUidsFilter <filt
 Registration
 ============
 
-To use your new custom filter is it just needed to pass it as first parameter into ``@ApiFilter`` annotation:
+To use your new custom filter is it just needed to pass it as first parameter into ``ApiFilter`` attribute:
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
    use Vendor\Extension\Filter\MyCustomFilter;
 
-   /**
-    * @T3api\ApiFilter(
-    *     MyCustomFilter::class,
-    *     properties={"username"},
-    * )
-    */
+   #[T3api\ApiFilter(MyCustomFilter::class, properties: ['username'])]
    class User extends \TYPO3\CMS\Extbase\Domain\Model\FrontendUser
    {
    }

@@ -11,23 +11,17 @@ Should be used to filter items by text fields. Syntax: ``?property=<value>`` or 
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
    use SourceBroker\T3api\Filter\SearchFilter;
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/users",
-    *          },
-    *     },
-    * )
-    *
-    * @T3api\ApiFilter(
-    *     SearchFilter::class,
-    *     properties={"firstName", "middleName", "lastName"}
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/users',
+           ],
+       ],
+   )]
+   #[T3api\ApiFilter(SearchFilter::class, properties: ['firstName', 'middleName', 'lastName'])]
    class User extends \TYPO3\CMS\Extbase\Domain\Model\FrontendUser
    {
    }
@@ -36,28 +30,25 @@ Should be used to filter items by text fields. Syntax: ``?property=<value>`` or 
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
    use SourceBroker\T3api\Filter\SearchFilter;
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/users",
-    *          },
-    *     },
-    * )
-    *
-    * @T3api\ApiFilter(
-    *     SearchFilter::class,
-    *     properties={
-    *          "firstName": "partial",
-    *          "middleName": "partial",
-    *          "lastName": "partial",
-    *          "address.street": "partial",
-    *     },
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/users',
+           ],
+       ],
+   )]
+   #[T3api\ApiFilter(
+       SearchFilter::class,
+       properties: [
+           'firstName' => 'partial',
+           'middleName' => 'partial',
+           'lastName' => 'partial',
+           'address.street' => 'partial',
+       ],
+   )]
    class User extends \TYPO3\CMS\Extbase\Domain\Model\FrontendUser
    {
    }
@@ -66,31 +57,28 @@ Should be used to filter items by text fields. Syntax: ``?property=<value>`` or 
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
    use SourceBroker\T3api\Filter\SearchFilter;
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/users",
-    *          },
-    *     },
-    * )
-    *
-    * @T3api\ApiFilter(
-    *     SearchFilter::class,
-    *     properties={
-    *          "firstName": "matchAgainst",
-    *          "middleName": "matchAgainst",
-    *          "lastName": "matchAgainst",
-    *          "address.street": "matchAgainst",
-    *     },
-    *     arguments={
-    *          "withQueryExpansion": true,
-    *     },
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/users',
+           ],
+       ],
+   )]
+   #[T3api\ApiFilter(
+       SearchFilter::class,
+       properties: [
+           'firstName' => 'matchAgainst',
+           'middleName' => 'matchAgainst',
+           'lastName' => 'matchAgainst',
+           'address.street' => 'matchAgainst',
+       ],
+       arguments: [
+           'withQueryExpansion' => true,
+       ],
+   )]
    class User extends \TYPO3\CMS\Extbase\Domain\Model\FrontendUser
    {
    }

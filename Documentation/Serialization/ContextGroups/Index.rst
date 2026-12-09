@@ -9,54 +9,48 @@ By default all properties of an entity (and all getters marked as virtual proper
 It works in two steps:
 
 1. Every operation declares which groups it uses - ``normalizationContext`` for the response (serialization) and ``denormalizationContext`` for the request payload (deserialization).
-2. Every property declares to which groups it belongs - with ``@T3api\Serializer\Groups`` annotation or ``groups`` key in :ref:`YAML metadata <serialization_yaml-metadata>`.
+2. Every property declares to which groups it belongs - with ``#[T3api\Serializer\Groups]`` attribute or ``groups`` key in :ref:`YAML metadata <serialization_yaml-metadata>`.
 
 Only properties which share at least one group with the operation are processed. When operation does not declare any groups, all properties are processed.
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
 
-   /**
-    * @T3api\ApiResource(
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/articles",
-    *              "normalizationContext"={
-    *                  "groups"={"api_get_collection_article"}
-    *              },
-    *          },
-    *          "post"={
-    *              "method"="POST",
-    *              "path"="/articles",
-    *              "normalizationContext"={
-    *                  "groups"={"api_get_item_article"}
-    *              },
-    *              "denormalizationContext"={
-    *                  "groups"={"api_post_item_article"}
-    *              },
-    *          },
-    *     },
-    *     itemOperations={
-    *          "get"={
-    *              "path"="/articles/{id}",
-    *              "normalizationContext"={
-    *                  "groups"={"api_get_item_article"}
-    *              },
-    *          },
-    *     },
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/articles',
+               'normalizationContext' => [
+                   'groups' => ['api_get_collection_article'],
+               ],
+           ],
+           'post' => [
+               'method' => 'POST',
+               'path' => '/articles',
+               'normalizationContext' => [
+                   'groups' => ['api_get_item_article'],
+               ],
+               'denormalizationContext' => [
+                   'groups' => ['api_post_item_article'],
+               ],
+           ],
+       ],
+       itemOperations: [
+           'get' => [
+               'path' => '/articles/{id}',
+               'normalizationContext' => [
+                   'groups' => ['api_get_item_article'],
+               ],
+           ],
+       ],
+   )]
    class Article extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
    {
-       /**
-        * @T3api\Serializer\Groups({"api_get_collection_article", "api_get_item_article", "api_post_item_article"})
-        */
+       #[T3api\Serializer\Groups(['api_get_collection_article', 'api_get_item_article', 'api_post_item_article'])]
        protected string $title = '';
 
-       /**
-        * @T3api\Serializer\Groups({"api_get_item_article", "api_post_item_article"})
-        */
+       #[T3api\Serializer\Groups(['api_get_item_article', 'api_post_item_article'])]
        protected string $bodytext = '';
 
        /**
@@ -112,9 +106,7 @@ Typical use case is to conditionally expose additional properties, e.g. to retur
 
 .. code-block:: php
 
-   /**
-    * @T3api\Serializer\Groups({"api_editor"})
-    */
+   #[T3api\Serializer\Groups(['api_editor'])]
    protected string $internalNote = '';
 
 .. code-block:: php

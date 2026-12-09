@@ -9,7 +9,7 @@ What does it do
 
 T3api provides a configurable and customizable REST API for Extbase models. API resources, their operations, filters
 and access rules are configured with PHP attributes or annotations on the model class (or on a class extending a model of another
-extension, see :ref:`integration`), output of the models with annotations or YAML serializer metadata.
+extension, see :ref:`integration`), output of the models with PHP attributes, annotations or YAML serializer metadata.
 
 Most configuration options follow `API Platform <https://api-platform.com>`__, so they are familiar to developers who
 know this framework.
@@ -126,7 +126,7 @@ Attributes and annotations
 
 ``ApiResource``, ``ApiFilter``, ``ORM\Cascade`` and serializer metadata (``Serializer\Groups``,
 ``Serializer\VirtualProperty``, ``Serializer\Type\Image`` and others) can be used as PHP attributes or as
-annotations. Both take the same options, attributes use PHP arrays instead of ``{}``. Examples in this documentation use annotations, the same
+annotations. Both take the same options, attributes use PHP arrays instead of ``{}``. Examples in this documentation use attributes, the same
 resource configured with an annotation looks like this:
 
 .. code-block:: php
