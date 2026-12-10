@@ -30,7 +30,7 @@ class ApiResourceRepository
         protected readonly CacheManager $cacheManager,
         protected readonly ReflectionService $reflectionService,
         protected readonly ApiResourceFactory $apiResourceFactory,
-        protected readonly ApiYamlConfigurationReader $apiYamlConfigurationReader
+        protected readonly ApiYamlConfigurationReader $apiYamlConfigurationReader = new ApiYamlConfigurationReader()
     ) {
         $this->cache = $cacheManager->getCache('t3api');
     }

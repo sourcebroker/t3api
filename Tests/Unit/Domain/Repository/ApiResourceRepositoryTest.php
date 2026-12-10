@@ -78,6 +78,22 @@ class ApiResourceRepositoryTest extends UnitTestCase
         );
     }
 
+    #[Test]
+    public function repositoryCanBeCreatedWithArgumentsOfPreviousVersion(): void
+    {
+        $cacheManager = self::createStub(CacheManager::class);
+        $cacheManager->method('getCache')->willReturn(self::createStub(FrontendInterface::class));
+
+        self::assertInstanceOf(
+            ApiResourceRepository::class,
+            new ApiResourceRepository(
+                $cacheManager,
+                self::createStub(ReflectionService::class),
+                self::createStub(ApiResourceFactory::class)
+            )
+        );
+    }
+
     private function createApiResourceRepository(): ApiResourceRepository
     {
         $cache = self::createStub(FrontendInterface::class);

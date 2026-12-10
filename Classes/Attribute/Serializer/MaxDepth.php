@@ -13,6 +13,6 @@ namespace SourceBroker\T3api\Attribute\Serializer;
 class MaxDepth
 {
     public function __construct(
-        public int $depth,
+        public ?int $depth = null,
     ) {}
 }

@@ -13,9 +13,9 @@ class ApiConfigurationReader
 {
     protected AnnotationReader $annotationReader;
 
-    public function __construct()
+    public function __construct(?AnnotationReader $annotationReader = null)
     {
-        $this->annotationReader = new AnnotationReader();
+        $this->annotationReader = $annotationReader ?? new AnnotationReader();
     }
 
     /**

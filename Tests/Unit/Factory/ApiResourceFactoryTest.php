@@ -101,6 +101,15 @@ class ApiResourceFactoryTest extends UnitTestCase
     }
 
     #[Test]
+    public function factoryCanBeCreatedWithArgumentsOfPreviousVersion(): void
+    {
+        self::assertInstanceOf(
+            ApiResourceFactory::class,
+            new ApiResourceFactory(self::createStub(ApiResourceConfigurationValidator::class))
+        );
+    }
+
+    #[Test]
     public function createApiResourceFromFqcnBuildsApiResourceFromYaml(): void
     {
         $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['pagination'] = PaginationTest::DEFAULT_API_RESOURCE_PAGINATION_ATTRIBUTES;

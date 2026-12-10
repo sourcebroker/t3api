@@ -16,6 +16,6 @@ class Groups
      * @param array<string> $groups
      */
     public function __construct(
-        public array $groups,
+        public array $groups = [],
     ) {}
 }

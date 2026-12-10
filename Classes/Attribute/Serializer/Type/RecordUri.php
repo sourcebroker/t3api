@@ -15,7 +15,7 @@ use SourceBroker\T3api\Serializer\Handler\RecordUriHandler;
 class RecordUri implements TypeInterface
 {
     public function __construct(
-        public string $identifier,
+        public ?string $identifier = null,
     ) {}
 
     public function getParams(): array

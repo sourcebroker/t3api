@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Service;
 
+use Doctrine\Common\Annotations\AnnotationReader;
 use SourceBroker\T3api\Attribute\Serializer\Exclude;
 use SourceBroker\T3api\Attribute\Serializer\Groups;
 use SourceBroker\T3api\Attribute\Serializer\MaxDepth;
@@ -125,11 +126,11 @@ class SerializerMetadataService
      */
     protected static function getForClass(\ReflectionClass $reflectionClass): array
     {
-        $apiConfigurationReader = new ApiConfigurationReader();
+        $annotationReader = new AnnotationReader();
 
         return [
-            'properties' => self::getProperties($reflectionClass, $apiConfigurationReader),
-            'virtual_properties' => self::getVirtualProperties($reflectionClass, $apiConfigurationReader),
+            'properties' => self::getProperties($reflectionClass, $annotationReader),
+            'virtual_properties' => self::getVirtualProperties($reflectionClass, $annotationReader),
         ];
     }
 
@@ -152,8 +153,9 @@ class SerializerMetadataService
 
     protected static function getProperties(
         \ReflectionClass $reflectionClass,
-        ApiConfigurationReader $apiConfigurationReader
+        AnnotationReader $annotationReader
     ): array {
+        $apiConfigurationReader = new ApiConfigurationReader($annotationReader);
         $properties = [];
 
         foreach ($reflectionClass->getProperties() as $reflectionProperty) {
@@ -174,8 +176,9 @@ class SerializerMetadataService
 
     protected static function getVirtualProperties(
         \ReflectionClass $reflectionClass,
-        ApiConfigurationReader $apiConfigurationReader
+        AnnotationReader $annotationReader
     ): array {
+        $apiConfigurationReader = new ApiConfigurationReader($annotationReader);
         $virtualProperties = [];
 
         foreach ($reflectionClass->getMethods(\ReflectionMethod::IS_PUBLIC) as $reflectionMethod) {

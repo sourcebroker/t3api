@@ -14,14 +14,11 @@ use SourceBroker\T3api\Service\ApiYamlConfigurationReader;
 
 class ApiResourceFactory
 {
-    protected ApiConfigurationReader $apiConfigurationReader;
-
     public function __construct(
         protected readonly ApiResourceConfigurationValidator $apiResourceConfigurationValidator,
-        protected readonly ApiYamlConfigurationReader $apiYamlConfigurationReader
-    ) {
-        $this->apiConfigurationReader = new ApiConfigurationReader();
-    }
+        protected readonly ApiYamlConfigurationReader $apiYamlConfigurationReader = new ApiYamlConfigurationReader(),
+        protected readonly ApiConfigurationReader $apiConfigurationReader = new ApiConfigurationReader()
+    ) {}
 
     public function createApiResourceFromFqcn(string $fqcn): ?ApiResource
     {

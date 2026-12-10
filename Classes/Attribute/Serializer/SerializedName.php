@@ -13,6 +13,6 @@ namespace SourceBroker\T3api\Attribute\Serializer;
 class SerializedName
 {
     public function __construct(
-        public string $name,
+        public ?string $name = null,
     ) {}
 }

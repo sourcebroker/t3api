@@ -16,9 +16,16 @@ class CurrentFeUser implements TypeInterface
 {
     protected string $feUserClass;
 
-    public function __construct(string $feUserClass = '')
+    /**
+     * @param array|string $feUserClass Array with class in `value` is supported for backward compatibility
+     */
+    public function __construct(array|string $feUserClass = '')
     {
-        if ($feUserClass === '') {
+        if (is_array($feUserClass)) {
+            $feUserClass = $feUserClass['value'] ?? '';
+        }
+
+        if (!is_string($feUserClass) || $feUserClass === '') {
             throw new \InvalidArgumentException(
                 sprintf(
                     '`%s` Annotation needs a value representing the fe user class.',

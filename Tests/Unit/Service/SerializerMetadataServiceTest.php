@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Tests\Unit\Service;
 
+use Doctrine\Common\Annotations\AnnotationReader;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use SourceBroker\T3api\Attribute\Serializer\Groups;
-use SourceBroker\T3api\Attribute\Serializer\Type\Image;
-use SourceBroker\T3api\Attribute\Serializer\Type\RecordUri;
-use SourceBroker\T3api\Service\ApiConfigurationReader;
+use SourceBroker\T3api\Annotation\Serializer\Groups;
+use SourceBroker\T3api\Annotation\Serializer\Type\Image;
+use SourceBroker\T3api\Annotation\Serializer\Type\RecordUri;
 use SourceBroker\T3api\Service\SerializerMetadataService;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Address;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Category;
@@ -29,7 +29,8 @@ class SerializerMetadataServiceTest extends UnitTestCase
         return [
             'Groups' => [
                 static function () {
-                    $groups = new Groups(['api_example_group_1234', 'api_another_example_group']);
+                    $groups = new Groups();
+                    $groups->groups = ['api_example_group_1234', 'api_another_example_group'];
 
                     return [$groups];
                 },
@@ -42,7 +43,9 @@ class SerializerMetadataServiceTest extends UnitTestCase
             ],
             'Type - Image (with width and height)' => [
                 static function () {
-                    $image = new Image(width: '800c', height: '600');
+                    $image = new Image();
+                    $image->width = '800c';
+                    $image->height = '600';
 
                     return [$image];
                 },
@@ -52,7 +55,8 @@ class SerializerMetadataServiceTest extends UnitTestCase
             ],
             'Type - Image (with maxWidth)' => [
                 static function () {
-                    $image = new Image(maxWidth: 450);
+                    $image = new Image();
+                    $image->maxWidth = 450;
 
                     return [$image];
                 },
@@ -62,7 +66,8 @@ class SerializerMetadataServiceTest extends UnitTestCase
             ],
             'Type - RecordUri' => [
                 static function () {
-                    $recordUri = new RecordUri('tx_example_identifier');
+                    $recordUri = new RecordUri();
+                    $recordUri->identifier = 'tx_example_identifier';
 
                     return [$recordUri];
                 },
@@ -72,8 +77,10 @@ class SerializerMetadataServiceTest extends UnitTestCase
             ],
             'RecordUri with groups' => [
                 static function () {
-                    $recordUri = new RecordUri('tx_another_identifier');
-                    $groups = new Groups(['api_group_sample', 'api_group_sample_2']);
+                    $recordUri = new RecordUri();
+                    $recordUri->identifier = 'tx_another_identifier';
+                    $groups = new Groups();
+                    $groups->groups = ['api_group_sample', 'api_group_sample_2'];
 
                     return [$groups, $recordUri];
                 },
@@ -331,7 +338,7 @@ class SerializerMetadataServiceTest extends UnitTestCase
                 'getProperties',
                 [
                     new \ReflectionClass($className),
-                    new ApiConfigurationReader(),
+                    new AnnotationReader(),
                 ]
             )
         );
@@ -440,7 +447,7 @@ class SerializerMetadataServiceTest extends UnitTestCase
                 'getVirtualProperties',
                 [
                     new \ReflectionClass($className),
-                    new ApiConfigurationReader(),
+                    new AnnotationReader(),
                 ]
             )
         );
