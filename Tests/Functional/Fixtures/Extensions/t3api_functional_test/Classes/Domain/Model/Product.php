@@ -15,7 +15,7 @@ use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 
 /**
- * Dedicated resource for filter and pagination functional tests — kept separate from `Book`
+ * Dedicated resource for filter and pagination functional tests - kept separate from `Book`
  * (the response-cache resource) so that each feature area owns its resource configuration and
  * fixture data, and changes to one never ripple into the other's tests.
  *

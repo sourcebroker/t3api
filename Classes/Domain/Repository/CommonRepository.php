@@ -131,7 +131,7 @@ class CommonRepository
             $query->matching($query->logicalAnd(...$constraints));
         }
 
-        // Let query-modifier filters adjust the fully-constrained query — e.g. apply an ORDER BY
+        // Let query-modifier filters adjust the fully-constrained query - e.g. apply an ORDER BY
         // the QOM constraint model cannot express (ORDER BY FIELD(uid, ...) for a relevance
         // ranking). Runs after matching() so the query already carries every constraint.
         if ($queryModifiers !== []) {

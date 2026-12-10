@@ -80,7 +80,7 @@ abstract class AbstractCollectionResponse
         // still shares the very same QueryBuilder instance with $this->query. Extbase applies
         // this (paginated) query's limit/offset onto that shared builder at execution time,
         // and it then leaks into the separate, unpaginated count() query used by
-        // getTotalItems() — turning its "SELECT COUNT(*) ... LIMIT n OFFSET m" into an empty
+        // getTotalItems() - turning its "SELECT COUNT(*) ... LIMIT n OFFSET m" into an empty
         // result, because the single count row is skipped by the offset. Give the paginated
         // query its own clone of the builder so the limit/offset stay isolated to the members
         // query and never reach the count query. No-op for normal QOM queries (no statement).

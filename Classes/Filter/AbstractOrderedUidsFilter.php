@@ -13,9 +13,9 @@ use TYPO3\CMS\Extbase\Persistence\Generic\Query;
 use TYPO3\CMS\Extbase\Persistence\QueryInterface;
 
 /**
- * Base for filters that resolve the filter value to an ordered list of record UIDs — e.g. a
+ * Base for filters that resolve the filter value to an ordered list of record UIDs - e.g. a
  * relevance-ranked result from an external search engine, a recommendation service or a curated
- * list — and want that order reflected in the collection result.
+ * list - and want that order reflected in the collection result.
  *
  * A concrete filter only implements resolveOrderedUids(). This base then:
  *  - constrains the collection to those UIDs (uid IN (...)) via filterProperty(), and
@@ -38,7 +38,7 @@ abstract class AbstractOrderedUidsFilter extends AbstractFilter implements Query
 {
     /**
      * Keyed by the ApiFilter declaration (spl_object_id): filters are singletons, so a resource
-     * declaring one filter class under several parameter names shares a single instance —
+     * declaring one filter class under several parameter names shares a single instance -
      * per-declaration keying keeps the resolved UID lists from overwriting each other between
      * filterProperty() and modifyQuery().
      *
