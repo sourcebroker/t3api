@@ -61,7 +61,25 @@ class SerializerMetadataServiceBackwardCompatibilityTest extends UnitTestCase
     #[Test]
     public function currentFeUserCanBeCreatedWithArrayOfValues(): void
     {
-        self::assertSame([Person::class], (new CurrentFeUser(['value' => Person::class]))->getParams());
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $message) use (&$deprecations): bool {
+            // Deprecation of old class name is triggered only on first autoload in the process
+            if (str_starts_with($message, 'Passing an array')) {
+                $deprecations[] = $message;
+            }
+
+            return true;
+        }, E_USER_DEPRECATED);
+
+        try {
+            $currentFeUser = new CurrentFeUser(['value' => Person::class]);
+            new CurrentFeUser(Person::class);
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame([Person::class], $currentFeUser->getParams());
+        self::assertCount(1, $deprecations);
     }
 
     #[Test]

@@ -151,6 +151,9 @@ class SerializerMetadataService
         return array_reverse($classes, false);
     }
 
+    /**
+     * @todo Replace `AnnotationReader` with `ApiConfigurationReader` when annotations are removed in t3api 6.0
+     */
     protected static function getProperties(
         \ReflectionClass $reflectionClass,
         AnnotationReader $annotationReader
@@ -174,6 +177,9 @@ class SerializerMetadataService
         return $properties;
     }
 
+    /**
+     * @todo Replace `AnnotationReader` with `ApiConfigurationReader` when annotations are removed in t3api 6.0
+     */
     protected static function getVirtualProperties(
         \ReflectionClass $reflectionClass,
         AnnotationReader $annotationReader
