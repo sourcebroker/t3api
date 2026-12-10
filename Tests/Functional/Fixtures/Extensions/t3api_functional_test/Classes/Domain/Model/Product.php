@@ -24,16 +24,6 @@ use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
  * Query modifiers run in the sorted order of their parameter names (Symfony normalizes the
  * query string) - `charLimit` sorts before `fixedOrder`, `maxTitleLength` after it, so the two
  * `MaxTitleLengthFilter` declarations cover both hand-off directions between the statement modifiers.
- *
- * @ApiFilter(
- *     SearchFilter::class,
- *     properties={"tags.title": "partial"}
- * )
- *
- * @ApiFilter(
- *     OrderFilter::class,
- *     properties={"title", "category"}
- * )
  */
 #[ApiResource(
     collectionOperations: [
@@ -59,6 +49,8 @@ use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 #[ApiFilter(MaxTitleLengthFilter::class, arguments: ['parameterName' => 'maxTitleLength'])]
 #[ApiFilter(MaxTitleLengthFilter::class, arguments: ['parameterName' => 'charLimit'])]
 #[ApiFilter(CategoryOrderFilter::class, arguments: ['parameterName' => 'categoryOrder'])]
+#[ApiFilter(SearchFilter::class, properties: ['tags.title' => 'partial'])]
+#[ApiFilter(OrderFilter::class, properties: ['title', 'category'])]
 class Product extends AbstractEntity
 {
     protected string $title = '';

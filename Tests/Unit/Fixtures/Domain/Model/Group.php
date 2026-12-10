@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model;
 
-use SourceBroker\T3api\Annotation\Serializer\VirtualProperty;
+use SourceBroker\T3api\Attribute\Serializer\VirtualProperty;
 
 class Group implements IdentifiableInterface
 {
@@ -15,9 +15,7 @@ class Group implements IdentifiableInterface
         return 4;
     }
 
-    /**
-     * @VirtualProperty
-     */
+    #[VirtualProperty]
     public function getNumberOfAssignedEntries(): int
     {
         return 89;

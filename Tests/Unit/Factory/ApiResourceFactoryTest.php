@@ -6,10 +6,11 @@ namespace SourceBroker\T3api\Tests\Unit\Factory;
 
 use Doctrine\Common\Annotations\AnnotationReader;
 use PHPUnit\Framework\Attributes\Test;
-use SourceBroker\T3api\Annotation\ApiResource as ApiResourceAnnotation;
+use SourceBroker\T3api\Attribute\ApiResource as ApiResourceAttribute;
 use SourceBroker\T3api\Domain\Model\ApiResource;
 use SourceBroker\T3api\Domain\Model\ResponseCacheSettings;
 use SourceBroker\T3api\Factory\ApiResourceFactory;
+use SourceBroker\T3api\Service\ApiConfigurationReader;
 use SourceBroker\T3api\Service\ApiResourceConfigurationValidator;
 use SourceBroker\T3api\Service\ApiYamlConfigurationReader;
 use SourceBroker\T3api\Tests\Unit\Domain\Model\PaginationTest;
@@ -164,9 +165,9 @@ class ApiResourceFactoryTest extends UnitTestCase
 
         self::assertFalse($apiResource->getResponseCacheSettings()->isEnabled());
 
-        $apiResourceAnnotation = (new AnnotationReader())->getClassAnnotation(
+        $apiResourceAnnotation = (new ApiConfigurationReader())->getClassConfiguration(
             new \ReflectionClass(OperationCacheableBook::class),
-            ApiResourceAnnotation::class
+            ApiResourceAttribute::class
         );
         $operationCacheAttributes = $apiResourceAnnotation->getItemOperations()['get']['attributes']['cache'] ?? [];
 
@@ -192,17 +193,17 @@ class ApiResourceFactoryTest extends UnitTestCase
      */
     private function buildApiResourceFor(string $fqcn): ApiResource
     {
-        $apiResourceAnnotation = (new AnnotationReader())->getClassAnnotation(
+        $apiResourceAnnotation = (new ApiConfigurationReader())->getClassConfiguration(
             new \ReflectionClass($fqcn),
-            ApiResourceAnnotation::class
+            ApiResourceAttribute::class
         );
 
         $attributes = PaginationTest::DEFAULT_API_RESOURCE_PAGINATION_ATTRIBUTES;
         $attributes['upload'] = ['allowedFileExtensions' => ['jpg']];
-        $attributes['cache'] = $apiResourceAnnotation instanceof ApiResourceAnnotation
+        $attributes['cache'] = $apiResourceAnnotation instanceof ApiResourceAttribute
             ? ($apiResourceAnnotation->getAttributes()['cache'] ?? [])
             : [];
 
-        return new ApiResource($fqcn, new ApiResourceAnnotation(['attributes' => $attributes]));
+        return new ApiResource($fqcn, new ApiResourceAttribute(attributes: $attributes));
     }
 }
