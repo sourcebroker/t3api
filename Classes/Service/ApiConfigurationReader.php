@@ -9,10 +9,6 @@ namespace SourceBroker\T3api\Service;
  */
 class ApiConfigurationReader
 {
-    public function __construct(
-        protected readonly ConfigurationValidator $configurationValidator = new ConfigurationValidator()
-    ) {}
-
     /**
      * @template T of object
      * @param class-string<T> $name
@@ -21,12 +17,7 @@ class ApiConfigurationReader
      */
     public function getClassConfiguration(\ReflectionClass $reflectionClass, string $name): ?object
     {
-        $configuration = $this->getAttributes($reflectionClass, $name)[0] ?? null;
-        if ($configuration !== null) {
-            $this->configurationValidator->validate([$configuration], $reflectionClass->getName());
-        }
-
-        return $configuration;
+        return $this->getClassConfigurations($reflectionClass, $name)[0] ?? null;
     }
 
     /**
@@ -37,16 +28,17 @@ class ApiConfigurationReader
      */
     public function getClassConfigurations(\ReflectionClass $reflectionClass, string $name): array
     {
-        $configurations = $this->getAttributes($reflectionClass, $name);
-        $this->configurationValidator->validate($configurations, $reflectionClass->getName());
-
-        return $configurations;
+        return array_map(
+            fn(\ReflectionAttribute $attribute): object => $this->createConfiguration($attribute, $reflectionClass->getName()),
+            $reflectionClass->getAttributes($name, \ReflectionAttribute::IS_INSTANCEOF)
+        );
     }
 
     /**
      * @template T of object
      * @param class-string<T> $name
      * @return T[]
+     * @throws \InvalidArgumentException
      */
     public function getPropertyConfigurations(\ReflectionProperty $reflectionProperty, string $name): array
     {
@@ -60,30 +52,40 @@ class ApiConfigurationReader
      */
     public function getMemberConfigurations(\ReflectionProperty|\ReflectionMethod $reflector, array $names): array
     {
+        $location = $reflector->getDeclaringClass()->getName()
+            . ($reflector instanceof \ReflectionProperty ? '::$' . $reflector->getName() : '::' . $reflector->getName() . '()');
+
         $configurations = [];
         foreach ($reflector->getAttributes() as $attribute) {
             foreach ($names as $name) {
                 if (is_a($attribute->getName(), $name, true)) {
-                    $configurations[] = $attribute->newInstance();
+                    $configurations[] = $this->createConfiguration($attribute, $location);
                     break;
                 }
             }
         }
 
-        $this->configurationValidator->validate(
-            $configurations,
-            $reflector->getDeclaringClass()->getName()
-                . ($reflector instanceof \ReflectionProperty ? '::$' . $reflector->getName() : '::' . $reflector->getName() . '()')
-        );
-
         return $configurations;
     }
 
-    protected function getAttributes(\ReflectionClass $reflectionClass, string $name): array
+    /**
+     * @throws \InvalidArgumentException
+     */
+    protected function createConfiguration(\ReflectionAttribute $attribute, string $location): object
     {
-        return array_map(
-            static fn(\ReflectionAttribute $attribute): object => $attribute->newInstance(),
-            $reflectionClass->getAttributes($name, \ReflectionAttribute::IS_INSTANCEOF)
-        );
+        try {
+            return $attribute->newInstance();
+        } catch (\Error|\InvalidArgumentException $exception) {
+            throw new \InvalidArgumentException(
+                sprintf(
+                    'Attribute `%s` of `%s` is invalid: %s',
+                    $attribute->getName(),
+                    $location,
+                    $exception->getMessage()
+                ),
+                1797010427315,
+                $exception
+            );
+        }
     }
 }

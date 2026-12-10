@@ -11,23 +11,9 @@ class CurrentFeUser implements TypeInterface
 {
     protected string $feUserClass;
 
-    /**
-     * @param array|string $feUserClass Array with class in `value` is deprecated, will be removed in t3api 6.0
-     */
-    public function __construct(array|string $feUserClass = '')
+    public function __construct(string $feUserClass)
     {
-        if (is_array($feUserClass)) {
-            trigger_error(
-                sprintf(
-                    'Passing an array to `%s::__construct()` is deprecated and will be removed in t3api 6.0, pass the class name instead.',
-                    self::class
-                ),
-                E_USER_DEPRECATED
-            );
-            $feUserClass = $feUserClass['value'] ?? '';
-        }
-
-        if (!is_string($feUserClass) || $feUserClass === '') {
+        if ($feUserClass === '') {
             throw new \InvalidArgumentException(
                 sprintf(
                     '`%s` needs a value representing the fe user class.',

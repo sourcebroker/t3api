@@ -33,7 +33,6 @@ class ApiYamlConfigurationReader
      */
     public function __construct(
         protected ?array $files = null,
-        protected readonly ConfigurationValidator $configurationValidator = new ConfigurationValidator()
     ) {}
 
     /**
@@ -52,14 +51,11 @@ class ApiYamlConfigurationReader
             return null;
         }
 
-        $apiResource = new ApiResource(
+        return new ApiResource(
             collectionOperations: $configuration['collectionOperations'] ?? [],
             itemOperations: $configuration['itemOperations'] ?? [],
             attributes: $configuration['attributes'] ?? [],
         );
-        $this->configurationValidator->validate([$apiResource], $this->getLocation($className));
-
-        return $apiResource;
     }
 
     /**
@@ -67,7 +63,7 @@ class ApiYamlConfigurationReader
      */
     public function getApiFilters(string $className): array
     {
-        $apiFilters = array_map(
+        return array_map(
             static fn(array $filter): ApiFilter => new ApiFilter(
                 $filter['filterClass'] ?? '',
                 $filter['strategy'] ?? null,
@@ -76,9 +72,6 @@ class ApiYamlConfigurationReader
             ),
             $this->getConfigurations()[$className]['filters'] ?? []
         );
-        $this->configurationValidator->validate($apiFilters, $this->getLocation($className));
-
-        return $apiFilters;
     }
 
     /**
@@ -92,10 +85,7 @@ class ApiYamlConfigurationReader
             return [];
         }
 
-        $cascades = [new Cascade($cascade)];
-        $this->configurationValidator->validate($cascades, $this->getLocation($className) . ' cascade of `' . $propertyName . '`');
-
-        return $cascades;
+        return [new Cascade($cascade)];
     }
 
     /**
@@ -104,14 +94,6 @@ class ApiYamlConfigurationReader
     protected function getConfigurations(): array
     {
         return $this->getParsedFiles()['configurations'];
-    }
-
-    /**
-     * Location of configuration in error messages
-     */
-    protected function getLocation(string $className): string
-    {
-        return sprintf('%s (%s)', $this->getParsedFiles()['files'][$className] ?? '', $className);
     }
 
     /**

@@ -7,6 +7,7 @@ namespace SourceBroker\T3api\Tests\Unit\Service;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use SourceBroker\T3api\Attribute\Serializer\Groups;
+use SourceBroker\T3api\Attribute\Serializer\MaxDepth;
 use SourceBroker\T3api\Attribute\Serializer\Type\Image;
 use SourceBroker\T3api\Attribute\Serializer\Type\RecordUri;
 use SourceBroker\T3api\Service\ApiConfigurationReader;
@@ -32,10 +33,7 @@ class SerializerMetadataServiceTest extends UnitTestCase
         return [
             'Groups' => [
                 static function () {
-                    $groups = new Groups();
-                    $groups->groups = ['api_example_group_1234', 'api_another_example_group'];
-
-                    return [$groups];
+                    return [new Groups(['api_example_group_1234', 'api_another_example_group'])];
                 },
                 [
                     'groups' => [
@@ -69,10 +67,7 @@ class SerializerMetadataServiceTest extends UnitTestCase
             ],
             'Type - RecordUri' => [
                 static function () {
-                    $recordUri = new RecordUri();
-                    $recordUri->identifier = 'tx_example_identifier';
-
-                    return [$recordUri];
+                    return [new RecordUri('tx_example_identifier')];
                 },
                 [
                     'type' => 'RecordUri<\'tx_example_identifier\'>',
@@ -80,12 +75,7 @@ class SerializerMetadataServiceTest extends UnitTestCase
             ],
             'RecordUri with groups' => [
                 static function () {
-                    $recordUri = new RecordUri();
-                    $recordUri->identifier = 'tx_another_identifier';
-                    $groups = new Groups();
-                    $groups->groups = ['api_group_sample', 'api_group_sample_2'];
-
-                    return [$groups, $recordUri];
+                    return [new Groups(['api_group_sample', 'api_group_sample_2']), new RecordUri('tx_another_identifier')];
                 },
                 [
                     'type' => 'RecordUri<\'tx_another_identifier\'>',
@@ -479,15 +469,15 @@ class SerializerMetadataServiceTest extends UnitTestCase
         return [
             'attribute of property' => [
                 MissingGroupsAttributeBook::class,
-                '`' . MissingGroupsAttributeBook::class . '::$title` is invalid: `groups` requires a value',
+                'Attribute `' . Groups::class . '` of `' . MissingGroupsAttributeBook::class . '::$title` is invalid: Too few arguments',
             ],
-            'annotation of property' => [
+            'another attribute of property' => [
                 MissingMaxDepthBook::class,
-                '`' . MissingMaxDepthBook::class . '::$category` is invalid: `depth` requires a value',
+                'Attribute `' . MaxDepth::class . '` of `' . MissingMaxDepthBook::class . '::$category` is invalid: Too few arguments',
             ],
             'attribute of virtual property' => [
                 MissingRecordUriVirtualPropertyBook::class,
-                '`' . MissingRecordUriVirtualPropertyBook::class . '::getDetailUri()` is invalid: `identifier` requires a value',
+                'Attribute `' . RecordUri::class . '` of `' . MissingRecordUriVirtualPropertyBook::class . '::getDetailUri()` is invalid: Too few arguments',
             ],
         ];
     }

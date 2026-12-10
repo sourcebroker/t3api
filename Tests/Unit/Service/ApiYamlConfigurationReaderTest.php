@@ -10,7 +10,6 @@ use SourceBroker\T3api\Attribute\ApiResource;
 use SourceBroker\T3api\Attribute\ORM\Cascade;
 use SourceBroker\T3api\Service\ApiConfigurationReader;
 use SourceBroker\T3api\Service\ApiYamlConfigurationReader;
-use SourceBroker\T3api\Service\ConfigurationValidator;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\ApiResourceAttributeBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\CacheableBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\PlainBook;
@@ -85,33 +84,6 @@ class ApiYamlConfigurationReaderTest extends UnitTestCase
         $this->expectExceptionCode(1796851652149);
 
         $this->createReader('unknown_key.yaml')->getClassNames();
-    }
-
-    #[Test]
-    public function configurationIsValidatedWithLocationInYamlFile(): void
-    {
-        $file = __DIR__ . '/../Fixtures/Yaml/equivalent.yaml';
-        $locations = [];
-        $configurationValidator = $this->createMock(ConfigurationValidator::class);
-        $configurationValidator->expects(self::exactly(3))
-            ->method('validate')
-            ->willReturnCallback(static function (array $configurations, string $location) use (&$locations): void {
-                $locations[] = get_class($configurations[0]) . ': ' . $location;
-            });
-        $apiYamlConfigurationReader = new ApiYamlConfigurationReader([$file], $configurationValidator);
-
-        $apiYamlConfigurationReader->getApiResource(self::YAML_BOOK);
-        $apiYamlConfigurationReader->getApiFilters(self::YAML_BOOK);
-        $apiYamlConfigurationReader->getCascades(self::YAML_BOOK, 'category');
-
-        self::assertSame(
-            [
-                ApiResource::class . ': ' . $file . ' (' . self::YAML_BOOK . ')',
-                ApiFilter::class . ': ' . $file . ' (' . self::YAML_BOOK . ')',
-                Cascade::class . ': ' . $file . ' (' . self::YAML_BOOK . ') cascade of `category`',
-            ],
-            $locations
-        );
     }
 
     private function createReader(string ...$files): ApiYamlConfigurationReader

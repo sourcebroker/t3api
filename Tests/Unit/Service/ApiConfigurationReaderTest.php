@@ -11,10 +11,8 @@ use SourceBroker\T3api\Attribute\ORM\Cascade;
 use SourceBroker\T3api\Filter\OrderFilter;
 use SourceBroker\T3api\Filter\SearchFilter;
 use SourceBroker\T3api\Service\ApiConfigurationReader;
-use SourceBroker\T3api\Tests\Unit\Fixtures\Attribute\RequiredValueConfiguration;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\AttributeBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\PlainBook;
-use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\RequiredValueBook;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 class ApiConfigurationReaderTest extends UnitTestCase
@@ -58,20 +56,6 @@ class ApiConfigurationReaderTest extends UnitTestCase
     public function cascadeIsEmptyWithoutConfiguration(): void
     {
         self::assertSame([], $this->getCascadeValues('title'));
-    }
-
-    #[Test]
-    public function missingRequiredValueOfAnyConfigurationThrowsException(): void
-    {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            'Configuration `' . RequiredValueConfiguration::class . '` of `' . RequiredValueBook::class . '` is invalid: `value` requires a value.'
-        );
-
-        (new ApiConfigurationReader())->getClassConfigurations(
-            new \ReflectionClass(RequiredValueBook::class),
-            RequiredValueConfiguration::class
-        );
     }
 
     private function getApiResource(string $className): ?ApiResource
