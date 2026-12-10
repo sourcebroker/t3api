@@ -23,7 +23,7 @@ Some handlers are used automatically (based on the class of the value), others a
      - ``#[T3api\Serializer\Type\Image]``, type ``Image<...>``
      - absolute URL of processed image
    * - ``RecordUriHandler``
-     - ``#[T3api\Serializer\Type\RecordUri]``, type ``RecordUri<...>``
+     - ``#[T3api\Serializer\Type\RecordUri('identifier')]``, type ``RecordUri<...>``
      - absolute URL of record (e.g. news detail page)
    * - ``TypolinkHandler``
      - ``#[T3api\Serializer\Type\Typolink]``, type ``Typolink``
@@ -35,7 +35,7 @@ Some handlers are used automatically (based on the class of the value), others a
      - ``#[T3api\Serializer\Type\PasswordHash]``, type ``PasswordHash``
      - on deserialization: hashed password; on serialization: ``null`` (stored hash with ``serialize=true``)
    * - ``CurrentFeUserHandler``
-     - ``#[T3api\Serializer\Type\CurrentFeUser]``
+     - ``#[T3api\Serializer\Type\CurrentFeUser(User::class)]``
      - see :ref:`use-cases_current-user-assignment`
 
 .. _serialization_handlers_file-reference:

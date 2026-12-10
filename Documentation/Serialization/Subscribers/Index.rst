@@ -52,7 +52,7 @@ This subscriber listens to the ``PRE_SERIALIZE`` and ``PRE_DESERIALIZE`` events.
 On ``PRE_SERIALIZE``, it replaces ``CurrentFeUserHandler::TYPE`` with the configured frontend user model class.
 On ``PRE_DESERIALIZE``, it makes sure that ``CurrentFeUserHandler`` is called for every property of this type,
 so the currently logged in frontend user is attached to the incoming data.
-Serialized names defined in annotations and YAML metadata are respected, and serialization groups
+Serialized names defined in attributes and YAML metadata are respected, and serialization groups
 and property exclusions determine which properties are processed.
 Look for more info at :ref:`current user assignment use case <use-cases_current-user-assignment>`.
 
@@ -79,7 +79,7 @@ GenerateMetadataSubscriber
 ==========================
 
 This subscriber listens to the ``PRE_SERIALIZE`` and ``PRE_DESERIALIZE`` events.
-In both cases, it generates YAML serializer metadata (merged from annotations and :ref:`YAML metadata <serialization_yaml-metadata>`)
+In both cases, it generates YAML serializer metadata (merged from attributes and :ref:`YAML metadata <serialization_yaml-metadata>`)
 and caches it in :file:`var/cache/code/t3api/jms-metadir`.
 Data from :file:`var/cache/code/t3api/jms-metadir` is later used to serialize/deserialize by JMS serializer.
 

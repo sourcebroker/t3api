@@ -4,6 +4,18 @@
 Changelog
 =====================================
 
+6.0.0
+=====
+- [!!!] Remove support of Doctrine annotations. API resources, filters, cascade persistence and serializer metadata are configured only with PHP attributes of namespace ``SourceBroker\T3api\Attribute`` or in YAML, annotations (``@T3api\ApiResource``, ``@T3api\Serializer\Groups`` etc.) are not read anymore. Namespace ``SourceBroker\T3api\Annotation`` is removed. Migrate annotations to attributes with Rector, see :ref:`getting-started_migration-from-annotations`.
+- [!!!] ``doctrine/annotations`` is no longer a dependency of t3api. Requirement of ``jms/serializer`` is raised to ``^3.30``.
+- [!!!] Required values of serializer attributes are constructor arguments: ``Serializer\Groups``, ``Serializer\MaxDepth``, ``Serializer\SerializedName`` and ``Serializer\Type\RecordUri`` can not be created without them, ``Serializer\Type\CurrentFeUser`` takes the class name of the frontend user as string (e.g. ``#[CurrentFeUser(User::class)]``, array ``['value' => ...]`` is not supported). An attribute without required arguments (e.g. ``#[Groups]``) throws ``InvalidArgumentException`` with the class and property or method where it is used. See :ref:`getting-started_attributes`.
+- [!!!] Own serializer types have to implement ``SourceBroker\T3api\Attribute\Serializer\Type\TypeInterface`` and be PHP attributes. See :ref:`getting-started_migration-from-annotations`.
+- [!!!] ``ApiFilter::createFromAnnotations()`` is renamed to ``ApiFilter::createFromAttribute()``, protected ``ApiResourceFactory::getApiResourceAnnotation()`` to ``getApiResourceAttribute()`` and protected ``SerializerMetadataService::getPropertyMetadataFromAnnotations()`` to ``getPropertyMetadataFromConfigurations()``. Constructor of ``SourceBroker\T3api\Domain\Model\ApiResource`` takes ``SourceBroker\T3api\Attribute\ApiResource``. ``SerializerService::getAnnotationsCacheDirectory()`` and protected ``SerializerService::getAnnotationReader()`` are removed.
+- Configure ``ApiResource``, ``ApiFilter``, ``ORM\Cascade`` and serializer metadata (``Groups``, ``MaxDepth``, ``SerializedName``, ``VirtualProperty``, ``Exclude``, ``ReadOnlyProperty``, ``Type\*``) with PHP attributes of namespace ``SourceBroker\T3api\Attribute``. See :ref:`getting-started_attributes`.
+- Configure API resources (operations, attributes, filters and cascade persistence) in YAML files in ``Configuration/T3api/Resources/`` of loaded extensions, e.g. for models of other extensions. See :ref:`yaml-configuration`.
+- Read serializer YAML metadata from ``Configuration/T3api/Serialization/`` of loaded extensions without registration in ``serializerMetadataDirs``. See :ref:`yaml-configuration_serialization`.
+- Documentation: migration from annotations to attributes with Rector. See :ref:`getting-started_migration-from-annotations`.
+
 5.0.0
 =====
 - Read ``TYPO3_*`` attributes of the serialization context from ``NormalizedParams`` of the current request instead of ``GeneralUtility::getIndpEnv()`` (deprecated since TYPO3 14.3). ``TYPO3_PROXY`` contains whether the request comes through a configured reverse proxy (before it was always empty). See :ref:`serialization_expression-language`.

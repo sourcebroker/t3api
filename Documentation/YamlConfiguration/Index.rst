@@ -12,7 +12,7 @@ API resources
 
 t3api reads all ``*.yaml`` and ``*.yml`` files from ``Configuration/T3api/Resources/`` of every loaded extension.
 Top level key is the fully qualified class name, the options are the same as of the
-:ref:`ApiResource attribute <getting-started_attributes-and-annotations>`:
+:ref:`ApiResource attribute <getting-started_attributes>`:
 
 .. code-block:: yaml
    :caption: EXT:my_ext/Configuration/T3api/Resources/Item.yaml
@@ -81,8 +81,8 @@ Options of a class:
 
 Rules:
 
-- A class can be configured only once - in YAML or with ``ApiResource`` attribute or annotation. Both result in an
-  exception. Filters and cascade from YAML are merged with attributes and annotations of the class.
+- A class can be configured only once - in YAML or with ``ApiResource`` attribute. Both result in an exception.
+  Filters and cascade from YAML are merged with attributes of the class.
 - A class configured in two YAML files results in an exception.
 - Unknown options result in an exception, to find typos early.
 - Classes which do not exist or do not extend ``\TYPO3\CMS\Extbase\DomainObject\AbstractDomainObject`` are skipped,

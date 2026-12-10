@@ -8,8 +8,9 @@ What does it do
 ================
 
 T3api provides a configurable and customizable REST API for Extbase models. API resources, their operations, filters
-and access rules are configured with PHP attributes or annotations on the model class (or on a class extending a model of another
-extension, see :ref:`integration`), output of the models with PHP attributes, annotations or YAML serializer metadata.
+and access rules are configured with PHP attributes on the model class (or on a class extending a model of another
+extension, see :ref:`integration`) or in :ref:`YAML files <yaml-configuration>`, output of the models with PHP
+attributes or YAML serializer metadata.
 
 Most configuration options follow `API Platform <https://api-platform.com>`__, so they are familiar to developers who
 know this framework.
@@ -119,37 +120,14 @@ After flushing caches the items are available under ``https://example.com/_api/i
     - Is kept in path ``EXT:{extkey}/Classes/Domain/Model`` (can be changed, see :ref:`customization_api-resource-path`).
     - Exists in enabled extension.
 
-.. _getting-started_attributes-and-annotations:
+.. _getting-started_attributes:
 
-Attributes and annotations
-++++++++++++++++++++++++++
+Attributes
+++++++++++
 
 ``ApiResource``, ``ApiFilter``, ``ORM\Cascade`` and serializer metadata (``Serializer\Groups``,
-``Serializer\VirtualProperty``, ``Serializer\Type\Image`` and others) can be used as PHP attributes or as
-annotations. Both take the same options, attributes use PHP arrays instead of ``{}``. Examples in this documentation use attributes, the same
-resource configured with an annotation looks like this:
-
-.. code-block:: php
-
-    use SourceBroker\T3api\Attribute\ApiResource;
-
-    /**
-     * @ApiResource(
-     *     collectionOperations={
-     *          "get"={
-     *              "path"="/items",
-     *          },
-     *     },
-     *     itemOperations={
-     *          "get"={
-     *              "path"="/items/{id}",
-     *          }
-     *     },
-     * )
-     */
-    class Item extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
-    {
-    }
+``Serializer\VirtualProperty``, ``Serializer\Type\Image`` and others) are PHP attributes of namespace
+``SourceBroker\T3api\Attribute``. Options are constructor arguments of the attributes.
 
 Filter class is the first argument of ``ApiFilter`` attribute, other options are named arguments. The attribute can be
 repeated:
@@ -159,23 +137,22 @@ repeated:
     #[ApiFilter(SearchFilter::class, properties: ['title' => 'partial'])]
     #[ApiFilter(OrderFilter::class, properties: ['title', 'datetime'])]
 
-A class can not declare ``ApiResource`` both as attribute and as annotation. Other attributes and annotations are
-merged. Classes of namespace ``SourceBroker\T3api\Annotation`` used before are aliases of classes of namespace
-``SourceBroker\T3api\Attribute`` and still work. Serializer metadata can be also configured with YAML, see
+Required values are constructor arguments, e.g. ``Serializer\Groups(['api_item'])``, ``Serializer\MaxDepth(2)``,
+``Serializer\SerializedName('name')``, ``Serializer\Type\RecordUri('tx_news')`` and
+``Serializer\Type\CurrentFeUser(User::class)``. An attribute without them (e.g. ``#[Groups]``) results in an
+exception with the class and property or method where it is used.
+
+API resources can be also configured in YAML, see :ref:`yaml-configuration`, and serializer metadata in YAML, see
 :ref:`serialization`.
-
-.. important::
-
-   Annotations and classes of namespace ``SourceBroker\T3api\Annotation`` are deprecated and will be removed in
-   t3api 6.0. Each of them triggers a deprecation (``E_USER_DEPRECATED``) with the class or property where it is used,
-   see deprecation log of TYPO3.
 
 .. _getting-started_migration-from-annotations:
 
-Migration from annotations
---------------------------
+Upgrading from 5.x - migration from annotations
+-----------------------------------------------
 
-Annotations can be changed to attributes with `Rector <https://getrector.com>`__:
+t3api 6.0 does not read Doctrine annotations (``@T3api\ApiResource``, ``@ApiFilter`` etc.) anymore and namespace
+``SourceBroker\T3api\Annotation`` is removed. Annotations can be changed to attributes with
+`Rector <https://getrector.com>`__:
 
 .. code-block:: php
    :caption: rector.php
@@ -212,8 +189,8 @@ Notes:
 - Rector skips annotations without arguments and with a namespace in the name, e.g. ``@T3api\Serializer\Type\Rte``.
   Add parentheses before the migration: ``@T3api\Serializer\Type\Rte()``.
 - Rector writes attributes in one line, format them with your code style tool.
-- Own serializer types implementing ``TypeInterface`` need ``#[\Attribute]`` and a constructor with named parameters,
-  see ``SourceBroker\T3api\Attribute\Serializer\Type\Image``.
+- Own serializer types have to implement ``SourceBroker\T3api\Attribute\Serializer\Type\TypeInterface`` and need
+  ``#[\Attribute]`` and a constructor with named parameters, see ``SourceBroker\T3api\Attribute\Serializer\Type\Image``.
 
 .. admonition:: Real examples. Run "ddev restart && ddev ci 14" and try those links below.
 

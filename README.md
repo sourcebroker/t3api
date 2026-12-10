@@ -3,8 +3,9 @@
 [![Latest Stable Version](https://poser.pugx.org/sourcebroker/t3api/v/stable)](https://extensions.typo3.org/extension/t3api/)
 [![Tests](https://img.shields.io/github/actions/workflow/status/sourcebroker/t3api/tests.yml?branch=main&label=Tests&logo=github)](https://github.com/sourcebroker/t3api/actions/workflows/tests.yml)
 
-REST API for Extbase models. Resources, operations and filters are configured with PHP attributes or annotations on the model class
-(or on a class extending a model of another extension), output with serializer metadata in annotations or YAML.
+REST API for Extbase models. Resources, operations and filters are configured with PHP attributes on the model class
+(or on a class extending a model of another extension) or in YAML files, output with serializer metadata in PHP
+attributes or YAML.
 Configuration options follow [API Platform](https://api-platform.com), responses use [JSON-LD](https://json-ld.org/) /
 [Hydra](https://www.hydra-cg.com/) format.
 
@@ -27,7 +28,7 @@ Configuration options follow [API Platform](https://api-platform.com), responses
 **Output**
 
 - Serialization contexts (groups) - different output for every operation.
-- Serializer metadata in annotations or YAML, custom handlers and subscribers.
+- Serializer metadata in PHP attributes or YAML, custom handlers and subscribers.
 - Typolinks, processed images and file references.
 - File upload to FAL.
 

@@ -103,10 +103,10 @@ For security reason it is not possible to use cascade persistence by default for
        protected $items = null;
    }
 
-The same as annotation: ``@SourceBroker\T3api\Attribute\ORM\Cascade("persist")``.
+The same in YAML: ``cascade`` option of the class, see :ref:`yaml-configuration`.
 
 .. note::
-   Extbase has its own ``Cascade`` annotation but unfortunately at current state it does not support ``persist`` functionality. The only supported method is ``remove``. That's why it is needed to use custom attribute.
+   Extbase has its own ``Cascade`` attribute but unfortunately at current state it does not support ``persist`` functionality. The only supported method is ``remove``. That's why it is needed to use custom attribute.
 
 After enabling cascade persistence for ``Order.items`` property it is possible to send nested objects which will be created in same API request handling. This is an example JSON structure which will create ``Order`` with 3 ``OrderItem`` objects inside. Each of them is related to another ``Article`` entity by passing uid inside of ``article`` property.
 

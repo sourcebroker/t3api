@@ -7,7 +7,7 @@ T3api uses `JMS serializer <https://jmsyst.com/libs/serializer>`__ to turn Extba
 
 Serialization of a class can be configured in two ways:
 
-- **PHP attributes or annotations** in the model class - the best option for models you own. T3api delivers its own set of attributes in namespace ``\SourceBroker\T3api\Attribute\Serializer`` (``Groups``, ``SerializedName``, ``VirtualProperty``, ``Exclude``, ``ReadOnlyProperty``, ``MaxDepth`` and types in ``Type\*``), which can be used also as annotations, see :ref:`getting-started_attributes-and-annotations`.
+- **PHP attributes** in the model class - the best option for models you own. T3api delivers its own set of attributes in namespace ``\SourceBroker\T3api\Attribute\Serializer`` (``Groups``, ``SerializedName``, ``VirtualProperty``, ``Exclude``, ``ReadOnlyProperty``, ``MaxDepth`` and types in ``Type\*``), see :ref:`getting-started_attributes`.
 - **YAML metadata** - for classes you can not change (e.g. models of 3rd party extensions or TYPO3 core). See :ref:`serialization_yaml-metadata`.
 
 Both sources are merged, so you can mix them freely.
