@@ -15,6 +15,8 @@ use SourceBroker\T3api\Annotation\Serializer\Type\RecordUri;
 use SourceBroker\T3api\Annotation\Serializer\VirtualProperty;
 use SourceBroker\T3api\Service\SerializerMetadataService;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Person;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\SerializerAnnotationBook;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\SerializerAttributeBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Service\LegacySerializerMetadataService;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
@@ -59,6 +61,50 @@ class SerializerMetadataServiceBackwardCompatibilityTest extends UnitTestCase
     }
 
     #[Test]
+    public function creatingConfigurationWithoutRequiredValuesTriggersDeprecation(): void
+    {
+        $deprecations = $this->collectDeprecations(static function (): void {
+            new Groups();
+            new MaxDepth();
+            new SerializedName();
+            new RecordUri();
+        });
+
+        self::assertSame(
+            [
+                \SourceBroker\T3api\Attribute\Serializer\Groups::class,
+                \SourceBroker\T3api\Attribute\Serializer\MaxDepth::class,
+                \SourceBroker\T3api\Attribute\Serializer\SerializedName::class,
+                \SourceBroker\T3api\Attribute\Serializer\Type\RecordUri::class,
+            ],
+            array_map(static fn(string $message): string => explode('`', $message)[1], $deprecations)
+        );
+    }
+
+    #[Test]
+    public function creatingConfigurationWithValuesDoesNotTriggerDeprecation(): void
+    {
+        $deprecations = $this->collectDeprecations(static function (): void {
+            new Groups(['api_example']);
+            new MaxDepth(2);
+            new SerializedName('exampleName');
+            new RecordUri('tx_example');
+            self::callProtectedMethod(
+                SerializerMetadataService::class,
+                'getForClass',
+                [new \ReflectionClass(SerializerAnnotationBook::class)]
+            );
+            self::callProtectedMethod(
+                SerializerMetadataService::class,
+                'getForClass',
+                [new \ReflectionClass(SerializerAttributeBook::class)]
+            );
+        });
+
+        self::assertSame([], $deprecations);
+    }
+
+    #[Test]
     public function currentFeUserCanBeCreatedWithArrayOfValues(): void
     {
         $deprecations = [];
@@ -91,6 +137,29 @@ class SerializerMetadataServiceBackwardCompatibilityTest extends UnitTestCase
             self::callProtectedMethod(SerializerMetadataService::class, 'getForClass', [$reflectionClass]),
             self::callProtectedMethod(LegacySerializerMetadataService::class, 'getForClass', [$reflectionClass])
         );
+    }
+
+    /**
+     * @return string[] Deprecations of creating configuration without constructor arguments
+     */
+    private function collectDeprecations(callable $callback): array
+    {
+        $deprecations = [];
+        set_error_handler(static function (int $errno, string $message) use (&$deprecations): bool {
+            if (str_contains($message, 'without constructor arguments')) {
+                $deprecations[] = $message;
+            }
+
+            return true;
+        }, E_USER_DEPRECATED);
+
+        try {
+            $callback();
+        } finally {
+            restore_error_handler();
+        }
+
+        return $deprecations;
     }
 
     private static function callProtectedMethod(string $className, string $methodName, array $arguments): mixed
