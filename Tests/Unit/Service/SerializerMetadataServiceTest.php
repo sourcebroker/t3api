@@ -97,12 +97,12 @@ class SerializerMetadataServiceTest extends UnitTestCase
     #[DataProvider('getPropertyMetadataFromConfigurationsReturnsCorrectValueDataProvider')]
     #[Test]
     public static function getPropertyMetadataFromConfigurationsReturnsCorrectValue(
-        callable $annotations,
+        callable $configurations,
         array $expectedResult
     ): void {
         self::assertEqualsCanonicalizing(
             $expectedResult,
-            self::callProtectedMethod('getPropertyMetadataFromConfigurations', [$annotations()])
+            self::callProtectedMethod('getPropertyMetadataFromConfigurations', [$configurations()])
         );
     }
 

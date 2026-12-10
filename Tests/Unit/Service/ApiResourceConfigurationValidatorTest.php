@@ -20,7 +20,7 @@ use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
  * (`createMock()`) with only the methods the validator actually calls stubbed
  * (`getOperations()`/`getEntity()` on the resource, `getKey()`/`isMethodGet()`/
  * `getResponseCacheSettings()`/`getCacheInvalidationSettings()` on each operation) - no real
- * operation, route, or annotation is ever constructed.
+ * operation, route, or attribute is ever constructed.
  */
 class ApiResourceConfigurationValidatorTest extends UnitTestCase
 {

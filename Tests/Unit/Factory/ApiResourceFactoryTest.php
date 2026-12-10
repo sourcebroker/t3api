@@ -48,20 +48,20 @@ class ApiResourceFactoryTest extends UnitTestCase
     }
 
     /**
-     * Configuration validation moved from a pre-construction annotation scan to
+     * Configuration validation moved from a pre-construction configuration scan to
      * `ApiResourceConfigurationValidator`, run by the factory on the fully built `ApiResource`
      * (operations/routes attached) right before it is returned - so this test only proves the
      * factory *wires* the validator correctly. The bad-configuration fixtures the old
      * pre-construction assertion tests used are gone; the rules themselves are exercised directly
      * against the validator in `ApiResourceConfigurationValidatorTest`.
      *
-     * `CacheableBook` is reused here because it declares an `@ApiResource` annotation but no
+     * `CacheableBook` is reused here because it declares an `ApiResource` attribute but no
      * operations, so building its `ApiResource` never reaches `AbstractOperation`'s
      * `RouteService::getFullApiBasePath()` call (unavailable without a bootstrapped TYPO3 site -
      * see `buildApiResourceFor()` below). Going through the real `createApiResourceFromFqcn()`
      * (rather than constructing `ApiResource` directly) also exercises `Pagination::create()`,
      * which reads its `pagination_*` attribute keys unconditionally - in production they are
-     * merged into every `@ApiResource` annotation's attributes by
+     * merged into the attributes of every `ApiResource` attribute by
      * `SourceBroker\T3api\Attribute\ApiResource::__construct()` reading
      * `$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['pagination']`, populated by
      * `ext_localconf.php` in production; that global is populated by hand here (`backupGlobals`
@@ -177,7 +177,7 @@ class ApiResourceFactoryTest extends UnitTestCase
      * `$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['pagination']`, populated by
      * `ext_localconf.php`, which is not loaded in this unit test. Pagination and upload defaults
      * are therefore supplied explicitly, and the FQCN's own declared `cache` attributes (if any)
-     * are read via the real annotation reader and merged in, so this exercises the same cache
+     * are read via the real configuration reader and merged in, so this exercises the same cache
      * resolution `ApiResource::__construct()` performs in production.
      */
     private function buildApiResourceFor(string $fqcn): ApiResource

@@ -19,8 +19,6 @@ use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
  * (the response-cache resource) so that each feature area owns its resource configuration and
  * fixture data, and changes to one never ripple into the other's tests.
  *
- * Configured with PHP attributes, two filters with annotations, other resources of this extension use annotations.
- *
  * Query modifiers run in the sorted order of their parameter names (Symfony normalizes the
  * query string) - `charLimit` sorts before `fixedOrder`, `maxTitleLength` after it, so the two
  * `MaxTitleLengthFilter` declarations cover both hand-off directions between the statement modifiers.

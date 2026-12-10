@@ -110,7 +110,7 @@ class AbstractDomainObjectHandler extends AbstractHandler implements Deserialize
         if (!PropertyInfoService::allowsCascadePersistence($propertyMetadata->class, $propertyMetadata->name)) {
             throw new \RuntimeException(
                 sprintf(
-                    'Property in path `%s` does not allow cascade persistence. Make sure if you really want to allow it and, if so, add `%s("persist")` annotation to this property.',
+                    'Property in path `%s` does not allow cascade persistence. Make sure if you really want to allow it and, if so, add `#[%s(\'persist\')]` attribute to this property (or `cascade` option to YAML configuration of the resource).',
                     implode('.', $context->getCurrentPath()),
                     Cascade::class
                 ),

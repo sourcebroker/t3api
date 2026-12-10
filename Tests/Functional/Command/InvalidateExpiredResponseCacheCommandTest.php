@@ -85,9 +85,9 @@ class InvalidateExpiredResponseCacheCommandTest extends FunctionalTestCase
 
     /**
      * The scheduler command scans every time-restricted TCA table, not just tables backing an
-     * `@ApiResource` - a cached response can embed related entities from other tables (e.g. an
+     * `ApiResource` - a cached response can embed related entities from other tables (e.g. an
      * author nested in a book response), so this table must be picked up purely because it
-     * declares a `starttime` enablecolumn, regardless of any `@ApiResource` annotation.
+     * declares a `starttime` enablecolumn, regardless of any `ApiResource` attribute.
      */
     #[Test]
     public function getTimeRestrictedTablesIncludesTableWithStarttimeAndNoApiResource(): void
