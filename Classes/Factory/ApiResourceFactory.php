@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Factory;
 
+use Doctrine\Common\Annotations\AnnotationReader;
 use SourceBroker\T3api\Attribute\ApiFilter as ApiFilterAttribute;
 use SourceBroker\T3api\Attribute\ApiResource as ApiResourceAttribute;
 use SourceBroker\T3api\Domain\Model\ApiFilter;
@@ -14,11 +15,18 @@ use SourceBroker\T3api\Service\ApiYamlConfigurationReader;
 
 class ApiResourceFactory
 {
+    /**
+     * @deprecated Not used anymore, kept for classes extending the factory, will be removed in t3api 6.0
+     */
+    protected AnnotationReader $annotationReader;
+
     public function __construct(
         protected readonly ApiResourceConfigurationValidator $apiResourceConfigurationValidator,
         protected readonly ApiYamlConfigurationReader $apiYamlConfigurationReader = new ApiYamlConfigurationReader(),
         protected readonly ApiConfigurationReader $apiConfigurationReader = new ApiConfigurationReader()
-    ) {}
+    ) {
+        $this->annotationReader = new AnnotationReader();
+    }
 
     public function createApiResourceFromFqcn(string $fqcn): ?ApiResource
     {

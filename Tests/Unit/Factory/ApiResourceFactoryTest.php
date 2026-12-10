@@ -17,6 +17,7 @@ use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\AttributeBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\CacheableBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\OperationCacheableBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\PlainBook;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Factory\LegacyApiResourceFactory;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 class ApiResourceFactoryTest extends UnitTestCase
@@ -106,6 +107,15 @@ class ApiResourceFactoryTest extends UnitTestCase
         self::assertInstanceOf(
             ApiResourceFactory::class,
             new ApiResourceFactory(self::createStub(ApiResourceConfigurationValidator::class))
+        );
+    }
+
+    #[Test]
+    public function protectedPropertyOfPreviousVersionIsAvailableInExtendingClass(): void
+    {
+        self::assertInstanceOf(
+            AnnotationReader::class,
+            (new LegacyApiResourceFactory(self::createStub(ApiResourceConfigurationValidator::class)))->getAnnotationReader()
         );
     }
 

@@ -105,20 +105,36 @@ class SerializerMetadataService
         static $parsedMetadata;
 
         if ($parsedMetadata === null) {
-            $files = [];
-            foreach ($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['serializerMetadataDirs'] as $serializerMetadataDir) {
-                $files[] = glob(rtrim($serializerMetadataDir, '/') . '/*.yml') ?: [];
-            }
-            $files[] = ConfigurationFileUtility::getYamlFilesOfLoadedExtensions(self::DIRECTORY);
-            $files = array_merge(...$files);
-
             $parsedMetadata = [];
-            foreach ($files as $file) {
+            foreach (self::getMetadataFiles() as $file) {
                 $parsedMetadata = array_replace_recursive($parsedMetadata, Yaml::parseFile($file) ?? []);
             }
         }
 
         return $parsedMetadata[$class] ?? [];
+    }
+
+    /**
+     * Files of registered directories first, then files of `Configuration/T3api/Serialization/` of loaded extensions,
+     * which are not loaded again when their directory is registered too.
+     *
+     * @return string[]
+     */
+    protected static function getMetadataFiles(): array
+    {
+        $files = [];
+        $registeredDirectories = [];
+        foreach ($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['serializerMetadataDirs'] as $serializerMetadataDir) {
+            $files[] = glob(rtrim($serializerMetadataDir, '/') . '/*.yml') ?: [];
+            $registeredDirectories[] = realpath($serializerMetadataDir);
+        }
+
+        $files[] = array_values(array_filter(
+            ConfigurationFileUtility::getYamlFilesOfLoadedExtensions(self::DIRECTORY),
+            static fn(string $file): bool => !in_array(realpath(dirname($file)), $registeredDirectories, true)
+        ));
+
+        return array_merge(...$files);
     }
 
     /**
