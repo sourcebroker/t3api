@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model;
 
-use SourceBroker\T3api\Attribute\Serializer as Serializer;
+use SourceBroker\T3api\Attribute\Serializer\MaxDepth;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
-class MissingMaxDepthAnnotationBook extends AbstractEntity
+class MissingMaxDepthBook extends AbstractEntity
 {
-    /**
-     * @Serializer\MaxDepth
-     */
+    #[MaxDepth]
     protected ?Category $category = null;
 }

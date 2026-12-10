@@ -6,11 +6,6 @@ namespace SourceBroker\T3api\Attribute\Serializer\Type;
 
 use SourceBroker\T3api\Serializer\Handler\CurrentFeUserHandler;
 
-/**
- * @Annotation
- * @NamedArgumentConstructor
- * @Target({"PROPERTY"})
- */
 #[\Attribute(\Attribute::TARGET_PROPERTY)]
 class CurrentFeUser implements TypeInterface
 {
@@ -35,7 +30,7 @@ class CurrentFeUser implements TypeInterface
         if (!is_string($feUserClass) || $feUserClass === '') {
             throw new \InvalidArgumentException(
                 sprintf(
-                    '`%s` Annotation needs a value representing the fe user class.',
+                    '`%s` needs a value representing the fe user class.',
                     self::class
                 ),
                 1609190297409

@@ -9,7 +9,7 @@ use JMS\Serializer\SerializationContext;
 use JMS\Serializer\Visitor\DeserializationVisitorInterface;
 use JMS\Serializer\Visitor\SerializationVisitorInterface;
 use PHPUnit\Framework\Attributes\Test;
-use SourceBroker\T3api\Annotation\Serializer\Type\PasswordHash;
+use SourceBroker\T3api\Attribute\Serializer\Type\PasswordHash;
 use SourceBroker\T3api\Serializer\Handler\PasswordHashHandler;
 use TYPO3\CMS\Core\Crypto\PasswordHashing\BcryptPasswordHash;
 use TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashFactory;

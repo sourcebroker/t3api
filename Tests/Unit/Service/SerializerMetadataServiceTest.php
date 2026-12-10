@@ -4,23 +4,22 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Tests\Unit\Service;
 
-use Doctrine\Common\Annotations\AnnotationReader;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use SourceBroker\T3api\Annotation\Serializer\Groups;
-use SourceBroker\T3api\Annotation\Serializer\Type\Image;
-use SourceBroker\T3api\Annotation\Serializer\Type\RecordUri;
+use SourceBroker\T3api\Attribute\Serializer\Groups;
+use SourceBroker\T3api\Attribute\Serializer\Type\Image;
+use SourceBroker\T3api\Attribute\Serializer\Type\RecordUri;
+use SourceBroker\T3api\Service\ApiConfigurationReader;
 use SourceBroker\T3api\Service\SerializerMetadataService;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Address;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Category;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Company;
-use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\EmptyGroupsAnnotationBook;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\EmptyGroupsBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Group;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\MissingGroupsAttributeBook;
-use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\MissingMaxDepthAnnotationBook;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\MissingMaxDepthBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\MissingRecordUriVirtualPropertyBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Person;
-use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\SerializerAnnotationBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\SerializerAttributeBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Tag;
 use Symfony\Component\PropertyInfo\Type;
@@ -28,7 +27,7 @@ use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 class SerializerMetadataServiceTest extends UnitTestCase
 {
-    public static function getPropertyMetadataFromAnnotationsReturnsCorrectValueDataProvider(): array
+    public static function getPropertyMetadataFromConfigurationsReturnsCorrectValueDataProvider(): array
     {
         return [
             'Groups' => [
@@ -100,20 +99,20 @@ class SerializerMetadataServiceTest extends UnitTestCase
     }
 
     /**
-     * @dataProvider getPropertyMetadataFromAnnotationsReturnsCorrectValueDataProvider
+     * @dataProvider getPropertyMetadataFromConfigurationsReturnsCorrectValueDataProvider
      * @test
      *
      * @throws \ReflectionException
      */
-    #[DataProvider('getPropertyMetadataFromAnnotationsReturnsCorrectValueDataProvider')]
+    #[DataProvider('getPropertyMetadataFromConfigurationsReturnsCorrectValueDataProvider')]
     #[Test]
-    public static function getPropertyMetadataFromAnnotationsReturnsCorrectValue(
+    public static function getPropertyMetadataFromConfigurationsReturnsCorrectValue(
         callable $annotations,
         array $expectedResult
     ): void {
         self::assertEqualsCanonicalizing(
             $expectedResult,
-            self::callProtectedMethod('getPropertyMetadataFromAnnotations', [$annotations()])
+            self::callProtectedMethod('getPropertyMetadataFromConfigurations', [$annotations()])
         );
     }
 
@@ -342,7 +341,7 @@ class SerializerMetadataServiceTest extends UnitTestCase
                 'getProperties',
                 [
                     new \ReflectionClass($className),
-                    new AnnotationReader(),
+                    new ApiConfigurationReader(),
                 ]
             )
         );
@@ -451,19 +450,17 @@ class SerializerMetadataServiceTest extends UnitTestCase
                 'getVirtualProperties',
                 [
                     new \ReflectionClass($className),
-                    new AnnotationReader(),
+                    new ApiConfigurationReader(),
                 ]
             )
         );
     }
 
     #[Test]
-    public function metadataFromAttributesIsTheSameAsFromAnnotations(): void
+    public function metadataIsReadFromAttributes(): void
     {
-        $annotationMetadata = self::callProtectedMethod('getForClass', [new \ReflectionClass(SerializerAnnotationBook::class)]);
         $attributeMetadata = self::callProtectedMethod('getForClass', [new \ReflectionClass(SerializerAttributeBook::class)]);
 
-        self::assertSame($annotationMetadata, $attributeMetadata);
         self::assertSame(
             [
                 'groups' => ['api_book', 'api_book_list'],
@@ -485,8 +482,8 @@ class SerializerMetadataServiceTest extends UnitTestCase
                 '`' . MissingGroupsAttributeBook::class . '::$title` is invalid: `groups` requires a value',
             ],
             'annotation of property' => [
-                MissingMaxDepthAnnotationBook::class,
-                '`' . MissingMaxDepthAnnotationBook::class . '::$category` is invalid: `depth` requires a value',
+                MissingMaxDepthBook::class,
+                '`' . MissingMaxDepthBook::class . '::$category` is invalid: `depth` requires a value',
             ],
             'attribute of virtual property' => [
                 MissingRecordUriVirtualPropertyBook::class,
@@ -510,7 +507,7 @@ class SerializerMetadataServiceTest extends UnitTestCase
     {
         self::assertSame(
             [],
-            self::callProtectedMethod('getForClass', [new \ReflectionClass(EmptyGroupsAnnotationBook::class)])['properties']['title']['groups']
+            self::callProtectedMethod('getForClass', [new \ReflectionClass(EmptyGroupsBook::class)])['properties']['title']['groups']
         );
     }
 

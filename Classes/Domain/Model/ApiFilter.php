@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Domain\Model;
 
-use SourceBroker\T3api\Attribute\ApiFilter as ApiFilterAnnotation;
+use SourceBroker\T3api\Attribute\ApiFilter as ApiFilterAttribute;
 use SourceBroker\T3api\Filter\OrderFilter;
 
 class ApiFilter
@@ -28,11 +28,11 @@ class ApiFilter
     /**
      * @return self[]
      */
-    public static function createFromAnnotations(ApiFilterAnnotation $apiFilterAnnotation): array
+    public static function createFromAttribute(ApiFilterAttribute $apiFilterAttribute): array
     {
-        $filterClass = $apiFilterAnnotation->getFilterClass();
+        $filterClass = $apiFilterAttribute->getFilterClass();
 
-        $arguments = $apiFilterAnnotation->getArguments();
+        $arguments = $apiFilterAttribute->getArguments();
         if (property_exists($filterClass, 'defaultArguments')) {
             if (!is_array($filterClass::$defaultArguments)) {
                 throw new \InvalidArgumentException(
@@ -46,14 +46,14 @@ class ApiFilter
         // In case when properties are not determined we still want to register filter.
         // Needed e.g. in `\SourceBroker\T3api\Filter\DistanceFilter` which is not based on single property
         //    and properties are determined inside of arguments.
-        if ($apiFilterAnnotation->getProperties() === []) {
-            return [new static($apiFilterAnnotation->getFilterClass(), '', '', $arguments)];
+        if ($apiFilterAttribute->getProperties() === []) {
+            return [new static($apiFilterAttribute->getFilterClass(), '', '', $arguments)];
         }
 
         $instances = [];
-        foreach ($apiFilterAnnotation->getProperties() as $property => $strategy) {
+        foreach ($apiFilterAttribute->getProperties() as $property => $strategy) {
             $instances[] = new static(
-                $apiFilterAnnotation->getFilterClass(),
+                $apiFilterAttribute->getFilterClass(),
                 $property,
                 $strategy,
                 $arguments

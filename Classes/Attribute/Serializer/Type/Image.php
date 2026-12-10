@@ -6,11 +6,6 @@ namespace SourceBroker\T3api\Attribute\Serializer\Type;
 
 use SourceBroker\T3api\Serializer\Handler\ImageHandler;
 
-/**
- * @Annotation
- * @NamedArgumentConstructor
- * @Target({"PROPERTY", "METHOD"})
- */
 #[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_METHOD)]
 class Image implements TypeInterface
 {

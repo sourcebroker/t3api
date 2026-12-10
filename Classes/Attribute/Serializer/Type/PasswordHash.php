@@ -6,11 +6,6 @@ namespace SourceBroker\T3api\Attribute\Serializer\Type;
 
 use SourceBroker\T3api\Serializer\Handler\PasswordHashHandler;
 
-/**
- * @Annotation
- * @NamedArgumentConstructor
- * @Target({"PROPERTY"})
- */
 #[\Attribute(\Attribute::TARGET_PROPERTY)]
 class PasswordHash implements TypeInterface
 {

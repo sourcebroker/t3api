@@ -5,19 +5,17 @@ declare(strict_types=1);
 namespace SourceBroker\T3api\Tests\Unit\Service;
 
 use PHPUnit\Framework\Attributes\Test;
-use SourceBroker\T3api\Annotation\Serializer\Exclude;
-use SourceBroker\T3api\Annotation\Serializer\Groups;
-use SourceBroker\T3api\Annotation\Serializer\MaxDepth;
-use SourceBroker\T3api\Annotation\Serializer\SerializedName;
-use SourceBroker\T3api\Annotation\Serializer\Type\CurrentFeUser;
-use SourceBroker\T3api\Annotation\Serializer\Type\Image;
-use SourceBroker\T3api\Annotation\Serializer\Type\RecordUri;
-use SourceBroker\T3api\Annotation\Serializer\VirtualProperty;
+use SourceBroker\T3api\Attribute\Serializer\Exclude;
+use SourceBroker\T3api\Attribute\Serializer\Groups;
+use SourceBroker\T3api\Attribute\Serializer\MaxDepth;
+use SourceBroker\T3api\Attribute\Serializer\SerializedName;
+use SourceBroker\T3api\Attribute\Serializer\Type\CurrentFeUser;
+use SourceBroker\T3api\Attribute\Serializer\Type\Image;
+use SourceBroker\T3api\Attribute\Serializer\Type\RecordUri;
+use SourceBroker\T3api\Attribute\Serializer\VirtualProperty;
 use SourceBroker\T3api\Service\SerializerMetadataService;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Person;
-use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\SerializerAnnotationBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\SerializerAttributeBook;
-use SourceBroker\T3api\Tests\Unit\Fixtures\Service\LegacySerializerMetadataService;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 /**
@@ -53,7 +51,7 @@ class SerializerMetadataServiceBackwardCompatibilityTest extends UnitTestCase
             ],
             self::callProtectedMethod(
                 SerializerMetadataService::class,
-                'getPropertyMetadataFromAnnotations',
+                'getPropertyMetadataFromConfigurations',
                 [[$groups, $image, $recordUri, $maxDepth, $serializedName, $exclude, $virtualProperty]]
             )
         );
@@ -92,11 +90,6 @@ class SerializerMetadataServiceBackwardCompatibilityTest extends UnitTestCase
             self::callProtectedMethod(
                 SerializerMetadataService::class,
                 'getForClass',
-                [new \ReflectionClass(SerializerAnnotationBook::class)]
-            );
-            self::callProtectedMethod(
-                SerializerMetadataService::class,
-                'getForClass',
                 [new \ReflectionClass(SerializerAttributeBook::class)]
             );
         });
@@ -126,17 +119,6 @@ class SerializerMetadataServiceBackwardCompatibilityTest extends UnitTestCase
 
         self::assertSame([Person::class], $currentFeUser->getParams());
         self::assertCount(1, $deprecations);
-    }
-
-    #[Test]
-    public function protectedMethodsCanBeOverriddenWithSignaturesOfPreviousVersion(): void
-    {
-        $reflectionClass = new \ReflectionClass(Person::class);
-
-        self::assertSame(
-            self::callProtectedMethod(SerializerMetadataService::class, 'getForClass', [$reflectionClass]),
-            self::callProtectedMethod(LegacySerializerMetadataService::class, 'getForClass', [$reflectionClass])
-        );
     }
 
     /**

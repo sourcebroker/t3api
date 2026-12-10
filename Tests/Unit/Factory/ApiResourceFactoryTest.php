@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Tests\Unit\Factory;
 
-use Doctrine\Common\Annotations\AnnotationReader;
 use PHPUnit\Framework\Attributes\Test;
 use SourceBroker\T3api\Attribute\ApiResource as ApiResourceAttribute;
 use SourceBroker\T3api\Domain\Model\ApiResource;
@@ -18,13 +17,12 @@ use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\AttributeBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\CacheableBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\OperationCacheableBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\PlainBook;
-use SourceBroker\T3api\Tests\Unit\Fixtures\Factory\LegacyApiResourceFactory;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 class ApiResourceFactoryTest extends UnitTestCase
 {
     #[Test]
-    public function apiResourceBuiltFromCacheableEntityHasEnabledCacheSettingsWithAnnotationLifetime(): void
+    public function apiResourceBuiltFromCacheableEntityHasEnabledCacheSettingsWithAttributeLifetime(): void
     {
         $responseCacheSettings = $this->buildApiResourceFor(CacheableBook::class)->getResponseCacheSettings();
 
@@ -39,7 +37,7 @@ class ApiResourceFactoryTest extends UnitTestCase
     }
 
     #[Test]
-    public function createApiResourceFromFqcnReturnsNullWithoutApiResourceAnnotation(): void
+    public function createApiResourceFromFqcnReturnsNullWithoutApiResourceAttribute(): void
     {
         $apiResourceConfigurationValidator = $this->createMock(ApiResourceConfigurationValidator::class);
         $apiResourceConfigurationValidator->expects(self::never())->method('validate');
@@ -64,7 +62,7 @@ class ApiResourceFactoryTest extends UnitTestCase
      * (rather than constructing `ApiResource` directly) also exercises `Pagination::create()`,
      * which reads its `pagination_*` attribute keys unconditionally - in production they are
      * merged into every `@ApiResource` annotation's attributes by
-     * `SourceBroker\T3api\Annotation\ApiResource::__construct()` reading
+     * `SourceBroker\T3api\Attribute\ApiResource::__construct()` reading
      * `$GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['pagination']`, populated by
      * `ext_localconf.php` in production; that global is populated by hand here (`backupGlobals`
      * is enabled for this suite, so PHPUnit restores it after the test).
@@ -108,15 +106,6 @@ class ApiResourceFactoryTest extends UnitTestCase
         self::assertInstanceOf(
             ApiResourceFactory::class,
             new ApiResourceFactory(self::createStub(ApiResourceConfigurationValidator::class))
-        );
-    }
-
-    #[Test]
-    public function protectedPropertyOfPreviousVersionIsAvailableInExtendingClass(): void
-    {
-        self::assertInstanceOf(
-            AnnotationReader::class,
-            (new LegacyApiResourceFactory(self::createStub(ApiResourceConfigurationValidator::class)))->getAnnotationReader()
         );
     }
 
@@ -165,11 +154,11 @@ class ApiResourceFactoryTest extends UnitTestCase
 
         self::assertFalse($apiResource->getResponseCacheSettings()->isEnabled());
 
-        $apiResourceAnnotation = (new ApiConfigurationReader())->getClassConfiguration(
+        $apiResourceAttribute = (new ApiConfigurationReader())->getClassConfiguration(
             new \ReflectionClass(OperationCacheableBook::class),
             ApiResourceAttribute::class
         );
-        $operationCacheAttributes = $apiResourceAnnotation->getItemOperations()['get']['attributes']['cache'] ?? [];
+        $operationCacheAttributes = $apiResourceAttribute->getItemOperations()['get']['attributes']['cache'] ?? [];
 
         $operationResponseCacheSettings = ResponseCacheSettings::create(
             $operationCacheAttributes,
@@ -193,15 +182,15 @@ class ApiResourceFactoryTest extends UnitTestCase
      */
     private function buildApiResourceFor(string $fqcn): ApiResource
     {
-        $apiResourceAnnotation = (new ApiConfigurationReader())->getClassConfiguration(
+        $apiResourceAttribute = (new ApiConfigurationReader())->getClassConfiguration(
             new \ReflectionClass($fqcn),
             ApiResourceAttribute::class
         );
 
         $attributes = PaginationTest::DEFAULT_API_RESOURCE_PAGINATION_ATTRIBUTES;
         $attributes['upload'] = ['allowedFileExtensions' => ['jpg']];
-        $attributes['cache'] = $apiResourceAnnotation instanceof ApiResourceAttribute
-            ? ($apiResourceAnnotation->getAttributes()['cache'] ?? [])
+        $attributes['cache'] = $apiResourceAttribute instanceof ApiResourceAttribute
+            ? ($apiResourceAttribute->getAttributes()['cache'] ?? [])
             : [];
 
         return new ApiResource($fqcn, new ApiResourceAttribute(attributes: $attributes));

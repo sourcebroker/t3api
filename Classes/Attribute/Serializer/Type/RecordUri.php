@@ -8,11 +8,6 @@ use SourceBroker\T3api\Attribute\Constraint\Required;
 use SourceBroker\T3api\Attribute\Serializer\ConstructorArgumentsDeprecationTrait;
 use SourceBroker\T3api\Serializer\Handler\RecordUriHandler;
 
-/**
- * @Annotation
- * @NamedArgumentConstructor
- * @Target({"PROPERTY", "METHOD"})
- */
 #[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_METHOD)]
 class RecordUri implements TypeInterface
 {

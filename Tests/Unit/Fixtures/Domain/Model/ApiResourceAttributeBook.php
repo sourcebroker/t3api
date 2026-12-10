@@ -11,7 +11,7 @@ use SourceBroker\T3api\Filter\SearchFilter;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 /**
- * Same resource configuration as `ApiResourceAnnotationBook`, declared with attributes.
+ * Same resource configuration as `ApiResourceYamlBook` in `Fixtures/Yaml/equivalent.yaml`, declared with attributes.
  */
 #[T3api\ApiResource(
     collectionOperations: [
