@@ -11,6 +11,7 @@ use SourceBroker\T3api\Attribute\ORM\Cascade;
 use SourceBroker\T3api\Filter\OrderFilter;
 use SourceBroker\T3api\Filter\SearchFilter;
 use SourceBroker\T3api\Service\ApiConfigurationReader;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Attribute\RequiredValueConfiguration;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\ApiResourceAnnotationBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\ApiResourceAttributeBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\AttributeBook;
@@ -18,6 +19,7 @@ use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\CacheableBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\DoubleConfiguredBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\LegacyNamespaceAttributeBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\PlainBook;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\RequiredValueBook;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 class ApiConfigurationReaderTest extends UnitTestCase
@@ -107,6 +109,20 @@ class ApiConfigurationReaderTest extends UnitTestCase
         self::assertEquals(
             $apiConfigurationReader->getPropertyConfigurations($annotationClass->getProperty('category'), Cascade::class),
             $apiConfigurationReader->getPropertyConfigurations($attributeClass->getProperty('category'), Cascade::class)
+        );
+    }
+
+    #[Test]
+    public function missingRequiredValueOfAnyConfigurationThrowsException(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            'Configuration `' . RequiredValueConfiguration::class . '` of `' . RequiredValueBook::class . '` is invalid: `value` requires a value.'
+        );
+
+        (new ApiConfigurationReader())->getClassConfigurations(
+            new \ReflectionClass(RequiredValueBook::class),
+            RequiredValueConfiguration::class
         );
     }
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Attribute\Serializer;
 
+use SourceBroker\T3api\Attribute\Constraint\Required;
+
 /**
  * @Annotation
  * @NamedArgumentConstructor
@@ -16,6 +18,7 @@ class Groups
      * @param array<string> $groups
      */
     public function __construct(
-        public array $groups = [],
+        #[Required]
+        public ?array $groups = null,
     ) {}
 }

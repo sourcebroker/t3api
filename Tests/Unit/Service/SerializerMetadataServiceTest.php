@@ -14,7 +14,11 @@ use SourceBroker\T3api\Service\SerializerMetadataService;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Address;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Category;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Company;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\EmptyGroupsAnnotationBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Group;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\MissingGroupsAttributeBook;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\MissingMaxDepthAnnotationBook;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\MissingRecordUriVirtualPropertyBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Person;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\SerializerAnnotationBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\SerializerAttributeBook;
@@ -471,6 +475,43 @@ class SerializerMetadataServiceTest extends UnitTestCase
         );
         self::assertSame('detailUri', $attributeMetadata['virtual_properties']['getDetailUri']['name']);
         self::assertSame('available', $attributeMetadata['virtual_properties']['isAvailable']['name']);
+    }
+
+    public static function missingRequiredValueThrowsExceptionDataProvider(): array
+    {
+        return [
+            'attribute of property' => [
+                MissingGroupsAttributeBook::class,
+                '`' . MissingGroupsAttributeBook::class . '::$title` is invalid: `groups` requires a value',
+            ],
+            'annotation of property' => [
+                MissingMaxDepthAnnotationBook::class,
+                '`' . MissingMaxDepthAnnotationBook::class . '::$category` is invalid: `depth` requires a value',
+            ],
+            'attribute of virtual property' => [
+                MissingRecordUriVirtualPropertyBook::class,
+                '`' . MissingRecordUriVirtualPropertyBook::class . '::getDetailUri()` is invalid: `identifier` requires a value',
+            ],
+        ];
+    }
+
+    #[DataProvider('missingRequiredValueThrowsExceptionDataProvider')]
+    #[Test]
+    public function missingRequiredValueThrowsException(string $className, string $expectedMessage): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        self::callProtectedMethod('getForClass', [new \ReflectionClass($className)]);
+    }
+
+    #[Test]
+    public function emptyGroupsAreAllowed(): void
+    {
+        self::assertSame(
+            [],
+            self::callProtectedMethod('getForClass', [new \ReflectionClass(EmptyGroupsAnnotationBook::class)])['properties']['title']['groups']
+        );
     }
 
     /**

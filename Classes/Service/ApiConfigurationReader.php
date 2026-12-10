@@ -13,8 +13,10 @@ class ApiConfigurationReader
 {
     protected AnnotationReader $annotationReader;
 
-    public function __construct(?AnnotationReader $annotationReader = null)
-    {
+    public function __construct(
+        ?AnnotationReader $annotationReader = null,
+        protected readonly ConfigurationValidator $configurationValidator = new ConfigurationValidator()
+    ) {
         $this->annotationReader = $annotationReader ?? new AnnotationReader();
     }
 
@@ -23,6 +25,7 @@ class ApiConfigurationReader
      * @param class-string<T> $name
      * @return T|null
      * @throws \LogicException
+     * @throws \InvalidArgumentException
      */
     public function getClassConfiguration(\ReflectionClass $reflectionClass, string $name): ?object
     {
@@ -44,20 +47,29 @@ class ApiConfigurationReader
             $this->triggerAnnotationDeprecation([$annotation], $reflectionClass->getName());
         }
 
-        return $attributes[0] ?? $annotation;
+        $configuration = $attributes[0] ?? $annotation;
+        if ($configuration !== null) {
+            $this->configurationValidator->validate([$configuration], $reflectionClass->getName());
+        }
+
+        return $configuration;
     }
 
     /**
      * @template T of object
      * @param class-string<T> $name
      * @return T[]
+     * @throws \InvalidArgumentException
      */
     public function getClassConfigurations(\ReflectionClass $reflectionClass, string $name): array
     {
         $annotations = $this->filterByName($this->annotationReader->getClassAnnotations($reflectionClass), $name);
         $this->triggerAnnotationDeprecation($annotations, $reflectionClass->getName());
 
-        return array_merge($this->getAttributes($reflectionClass, $name), $annotations);
+        $configurations = array_merge($this->getAttributes($reflectionClass, $name), $annotations);
+        $this->configurationValidator->validate($configurations, $reflectionClass->getName());
+
+        return $configurations;
     }
 
     /**
@@ -73,6 +85,7 @@ class ApiConfigurationReader
     /**
      * @param class-string[] $names
      * @return object[]
+     * @throws \InvalidArgumentException
      */
     public function getMemberConfigurations(\ReflectionProperty|\ReflectionMethod $reflector, array $names): array
     {
@@ -93,13 +106,14 @@ class ApiConfigurationReader
                 : $this->annotationReader->getMethodAnnotations($reflector),
             $names
         );
-        $this->triggerAnnotationDeprecation(
-            $annotations,
-            $reflector->getDeclaringClass()->getName()
-                . ($reflector instanceof \ReflectionProperty ? '::$' . $reflector->getName() : '::' . $reflector->getName() . '()')
-        );
+        $location = $reflector->getDeclaringClass()->getName()
+            . ($reflector instanceof \ReflectionProperty ? '::$' . $reflector->getName() : '::' . $reflector->getName() . '()');
+        $this->triggerAnnotationDeprecation($annotations, $location);
 
-        return array_merge($configurations, $annotations);
+        $configurations = array_merge($configurations, $annotations);
+        $this->configurationValidator->validate($configurations, $location);
+
+        return $configurations;
     }
 
     /**

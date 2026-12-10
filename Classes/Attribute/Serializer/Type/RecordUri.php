@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Attribute\Serializer\Type;
 
+use SourceBroker\T3api\Attribute\Constraint\Required;
 use SourceBroker\T3api\Serializer\Handler\RecordUriHandler;
 
 /**
@@ -15,6 +16,7 @@ use SourceBroker\T3api\Serializer\Handler\RecordUriHandler;
 class RecordUri implements TypeInterface
 {
     public function __construct(
+        #[Required]
         public ?string $identifier = null,
     ) {}
 

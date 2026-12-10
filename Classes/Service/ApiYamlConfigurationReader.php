@@ -22,16 +22,19 @@ class ApiYamlConfigurationReader
     protected const FILTER_KEYS = ['filterClass', 'strategy', 'properties', 'arguments'];
 
     /**
-     * Parsed configurations by list of files, shared by all instances
+     * Parsed configurations and their files by list of files, shared by all instances
      *
-     * @var array<string, array<string, array>>
+     * @var array<string, array{configurations: array<string, array>, files: array<string, string>}>
      */
-    protected static array $configurationsByFiles = [];
+    protected static array $parsedFilesByFiles = [];
 
     /**
      * @param string[]|null $files Files of loaded extensions when not set
      */
-    public function __construct(protected ?array $files = null) {}
+    public function __construct(
+        protected ?array $files = null,
+        protected readonly ConfigurationValidator $configurationValidator = new ConfigurationValidator()
+    ) {}
 
     /**
      * @return string[]
@@ -49,11 +52,14 @@ class ApiYamlConfigurationReader
             return null;
         }
 
-        return new ApiResource(
+        $apiResource = new ApiResource(
             collectionOperations: $configuration['collectionOperations'] ?? [],
             itemOperations: $configuration['itemOperations'] ?? [],
             attributes: $configuration['attributes'] ?? [],
         );
+        $this->configurationValidator->validate([$apiResource], $this->getLocation($className));
+
+        return $apiResource;
     }
 
     /**
@@ -61,7 +67,7 @@ class ApiYamlConfigurationReader
      */
     public function getApiFilters(string $className): array
     {
-        return array_map(
+        $apiFilters = array_map(
             static fn(array $filter): ApiFilter => new ApiFilter(
                 $filter['filterClass'] ?? '',
                 $filter['strategy'] ?? null,
@@ -70,6 +76,9 @@ class ApiYamlConfigurationReader
             ),
             $this->getConfigurations()[$className]['filters'] ?? []
         );
+        $this->configurationValidator->validate($apiFilters, $this->getLocation($className));
+
+        return $apiFilters;
     }
 
     /**
@@ -79,7 +88,14 @@ class ApiYamlConfigurationReader
     {
         $cascade = $this->getConfigurations()[$className]['cascade'][$propertyName] ?? null;
 
-        return $cascade === null ? [] : [new Cascade($cascade)];
+        if ($cascade === null) {
+            return [];
+        }
+
+        $cascades = [new Cascade($cascade)];
+        $this->configurationValidator->validate($cascades, $this->getLocation($className) . ' cascade of `' . $propertyName . '`');
+
+        return $cascades;
     }
 
     /**
@@ -87,14 +103,30 @@ class ApiYamlConfigurationReader
      */
     protected function getConfigurations(): array
     {
+        return $this->getParsedFiles()['configurations'];
+    }
+
+    /**
+     * Location of configuration in error messages
+     */
+    protected function getLocation(string $className): string
+    {
+        return sprintf('%s (%s)', $this->getParsedFiles()['files'][$className] ?? '', $className);
+    }
+
+    /**
+     * @return array{configurations: array<string, array>, files: array<string, string>}
+     */
+    protected function getParsedFiles(): array
+    {
         $files = $this->files ?? ConfigurationFileUtility::getYamlFilesOfLoadedExtensions(self::DIRECTORY);
 
-        return self::$configurationsByFiles[implode(',', $files)] ??= $this->parseFiles($files);
+        return self::$parsedFilesByFiles[implode(',', $files)] ??= $this->parseFiles($files);
     }
 
     /**
      * @param string[] $files
-     * @return array<string, array>
+     * @return array{configurations: array<string, array>, files: array<string, string>}
      * @throws \InvalidArgumentException
      */
     protected function parseFiles(array $files): array
@@ -127,19 +159,19 @@ class ApiYamlConfigurationReader
                     );
                 }
 
-                $this->validate($configuration ?? [], $className, $file);
+                $this->validateKeys($configuration ?? [], $className, $file);
                 $configurations[$className] = $configuration ?? [];
                 $filesByClassName[$className] = $file;
             }
         }
 
-        return $configurations;
+        return ['configurations' => $configurations, 'files' => $filesByClassName];
     }
 
     /**
      * @throws \InvalidArgumentException
      */
-    protected function validate(mixed $configuration, string $className, string $file): void
+    protected function validateKeys(mixed $configuration, string $className, string $file): void
     {
         if (!is_array($configuration)) {
             throw new \InvalidArgumentException(
