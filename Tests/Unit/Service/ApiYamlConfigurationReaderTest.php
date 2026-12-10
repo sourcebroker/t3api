@@ -70,6 +70,15 @@ class ApiYamlConfigurationReaderTest extends UnitTestCase
     }
 
     #[Test]
+    public function fileWithoutApiResourcesThrowsException(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionCode(1796851652052);
+
+        $this->createReader('not_array.yaml')->getClassNames();
+    }
+
+    #[Test]
     public function unknownKeyThrowsException(): void
     {
         $this->expectException(\InvalidArgumentException::class);
