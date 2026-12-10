@@ -172,6 +172,7 @@ t3api 6.0 does not read Doctrine annotations (``@T3api\ApiResource``, ``@ApiFilt
 
    return RectorConfig::configure()
        ->withPaths([__DIR__ . '/packages'])
+       ->withImportNames(importShortClasses: false, removeUnusedImports: true)
        ->withConfiguredRule(AnnotationToAttributeRector::class, array_map(
            static fn(string $class): AnnotationToAttribute => new AnnotationToAttribute(
                'SourceBroker\T3api\Annotation\\' . $class,
@@ -189,6 +190,8 @@ Notes:
 - Rector skips annotations without arguments and with a namespace in the name, e.g. ``@T3api\Serializer\Type\Rte``.
   Add parentheses before the migration: ``@T3api\Serializer\Type\Rte()``.
 - Rector writes attributes in one line, format them with your code style tool.
+- Classes of namespace ``SourceBroker\T3api\Annotation`` do not exist in t3api 6.0. Without ``withImportNames()``
+  Rector writes attributes with fully qualified class names and keeps imports of the removed classes.
 - Own serializer types have to implement ``SourceBroker\T3api\Attribute\Serializer\Type\TypeInterface`` and need
   ``#[\Attribute]`` and a constructor with named parameters, see ``SourceBroker\T3api\Attribute\Serializer\Type\Image``.
 
