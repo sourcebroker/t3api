@@ -10,20 +10,18 @@ To disable pagination for a resource (e.g. small dictionaries which should alway
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
 
-   /**
-    * @T3api\ApiResource(
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/news/tags",
-    *          },
-    *     },
-    *     attributes={
-    *          "pagination_enabled"=false,
-    *     }
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/news/tags',
+           ],
+       ],
+       attributes: [
+           'pagination_enabled' => false,
+       ],
+   )]
    class Tag extends \GeorgRinger\News\Domain\Model\Tag
    {
    }
@@ -32,15 +30,13 @@ To change the name of the page param or the number of items on page:
 
 .. code-block:: php
 
-   /**
-    * @T3api\ApiResource(
-    *     ...
-    *     attributes={
-    *          "pagination_items_per_page"=12,
-    *          "page_parameter_name"="p",
-    *     }
-    * )
-    */
+   #[T3api\ApiResource(
+       ...,
+       attributes: [
+           'pagination_items_per_page' => 12,
+           'page_parameter_name' => 'p',
+       ],
+   )]
 
 Now the third page is available under ``?p=3``.
 

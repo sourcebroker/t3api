@@ -4,32 +4,31 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Factory;
 
-use Doctrine\Common\Annotations\AnnotationReader;
-use SourceBroker\T3api\Annotation\ApiFilter as ApiFilterAnnotation;
-use SourceBroker\T3api\Annotation\ApiResource as ApiResourceAnnotation;
+use SourceBroker\T3api\Attribute\ApiFilter as ApiFilterAttribute;
+use SourceBroker\T3api\Attribute\ApiResource as ApiResourceAttribute;
 use SourceBroker\T3api\Domain\Model\ApiFilter;
 use SourceBroker\T3api\Domain\Model\ApiResource;
+use SourceBroker\T3api\Service\ApiConfigurationReader;
 use SourceBroker\T3api\Service\ApiResourceConfigurationValidator;
+use SourceBroker\T3api\Service\ApiYamlConfigurationReader;
 
 class ApiResourceFactory
 {
-    protected AnnotationReader $annotationReader;
-
     public function __construct(
-        protected readonly ApiResourceConfigurationValidator $apiResourceConfigurationValidator
-    ) {
-        $this->annotationReader = new AnnotationReader();
-    }
+        protected readonly ApiResourceConfigurationValidator $apiResourceConfigurationValidator,
+        protected readonly ApiYamlConfigurationReader $apiYamlConfigurationReader = new ApiYamlConfigurationReader(),
+        protected readonly ApiConfigurationReader $apiConfigurationReader = new ApiConfigurationReader()
+    ) {}
 
     public function createApiResourceFromFqcn(string $fqcn): ?ApiResource
     {
-        $apiResourceAnnotation = $this->getApiResourceAnnotation($fqcn);
+        $apiResourceAttribute = $this->getApiResourceAttribute($fqcn);
 
-        if ($apiResourceAnnotation === null) {
+        if ($apiResourceAttribute === null) {
             return null;
         }
 
-        $apiResource = new ApiResource($fqcn, $apiResourceAnnotation);
+        $apiResource = new ApiResource($fqcn, $apiResourceAttribute);
 
         $this->addFiltersToApiResource($apiResource);
 
@@ -38,27 +37,43 @@ class ApiResourceFactory
         return $apiResource;
     }
 
-    protected function getApiResourceAnnotation(string $fqcn): ?ApiResourceAnnotation
+    /**
+     * @throws \LogicException
+     */
+    protected function getApiResourceAttribute(string $fqcn): ?ApiResourceAttribute
     {
-        $apiResourceAnnotation = $this->annotationReader->getClassAnnotation(
+        $apiResourceAttribute = $this->apiConfigurationReader->getClassConfiguration(
             new \ReflectionClass($fqcn),
-            ApiResourceAnnotation::class
+            ApiResourceAttribute::class
         );
+        $yamlApiResource = $this->apiYamlConfigurationReader->getApiResource($fqcn);
 
-        return $apiResourceAnnotation instanceof ApiResourceAnnotation ? $apiResourceAnnotation : null;
+        if ($apiResourceAttribute !== null && $yamlApiResource !== null) {
+            throw new \LogicException(
+                sprintf(
+                    'Class `%s` declares `%s` in the class and in YAML configuration. Use only one of them.',
+                    $fqcn,
+                    ApiResourceAttribute::class
+                ),
+                1796851665250
+            );
+        }
+
+        return $apiResourceAttribute ?? $yamlApiResource;
     }
 
     protected function addFiltersToApiResource(ApiResource $apiResource): void
     {
-        $filterAnnotations = array_filter(
-            $this->annotationReader->getClassAnnotations(new \ReflectionClass($apiResource->getEntity())),
-            static function ($annotation): bool {
-                return $annotation instanceof ApiFilterAnnotation;
-            }
+        $apiFilterAttributes = array_merge(
+            $this->apiConfigurationReader->getClassConfigurations(
+                new \ReflectionClass($apiResource->getEntity()),
+                ApiFilterAttribute::class
+            ),
+            $this->apiYamlConfigurationReader->getApiFilters($apiResource->getEntity())
         );
 
-        foreach ($filterAnnotations as $filterAnnotation) {
-            foreach (ApiFilter::createFromAnnotations($filterAnnotation) as $apiFilter) {
+        foreach ($apiFilterAttributes as $apiFilterAttribute) {
+            foreach (ApiFilter::createFromAttribute($apiFilterAttribute) as $apiFilter) {
                 $apiResource->addFilter($apiFilter);
             }
         }

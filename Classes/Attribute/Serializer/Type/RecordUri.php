@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SourceBroker\T3api\Attribute\Serializer\Type;
+
+use SourceBroker\T3api\Serializer\Handler\RecordUriHandler;
+
+#[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_METHOD)]
+class RecordUri implements TypeInterface
+{
+    public function __construct(
+        public string $identifier,
+    ) {}
+
+    public function getParams(): array
+    {
+        return [$this->identifier];
+    }
+
+    public function getName(): string
+    {
+        return RecordUriHandler::TYPE;
+    }
+}

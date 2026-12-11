@@ -1,0 +1,24 @@
+T3apiTests\FunctionalTest\Domain\Model\Article:
+  collectionOperations:
+    get:
+      path: /articles
+      normalizationContext:
+        groups: [api_article]
+    post:
+      method: POST
+      path: /articles
+      normalizationContext:
+        groups: [api_article]
+  itemOperations:
+    get:
+      path: /articles/{id}
+      normalizationContext:
+        groups: [api_article]
+    patch:
+      method: PATCH
+      path: /articles/{id}
+      normalizationContext:
+        groups: [api_article]
+  filters:
+    - filterClass: SourceBroker\T3api\Filter\OrderFilter
+      properties: [title]

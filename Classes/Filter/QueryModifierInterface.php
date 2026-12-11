@@ -13,7 +13,7 @@ use TYPO3\CMS\Extbase\Persistence\QueryInterface;
  * FilterInterface::filterProperty(), post-processes the whole query after every filter's
  * constraints have been combined and applied (see CommonRepository::findFiltered()).
  *
- * This is the seam for adjustments the QOM constraint model cannot express — most notably a
+ * This is the seam for adjustments the QOM constraint model cannot express - most notably a
  * custom ORDER BY such as ORDER BY FIELD(uid, ...) for a relevance ranking, which needs the
  * query to already carry all constraints. Filters implementing this run in a second pass, in the
  * same order as filterProperty() - the sorted order of their parameter names, as Symfony's

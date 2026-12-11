@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Domain\Model;
 
-use SourceBroker\T3api\Annotation\ApiResource as ApiResourceAnnotation;
+use SourceBroker\T3api\Attribute\ApiResource as ApiResourceAttribute;
 use Symfony\Component\Routing\RouteCollection;
 
 class ApiResource
@@ -38,23 +38,23 @@ class ApiResource
 
     protected CacheInvalidationSettings $cacheInvalidationSettings;
 
-    public function __construct(string $entity, ApiResourceAnnotation $apiResourceAnnotation)
+    public function __construct(string $entity, ApiResourceAttribute $apiResourceAttribute)
     {
         $this->entity = $entity;
         $this->routes = new RouteCollection();
 
-        $attributes = $apiResourceAnnotation->getAttributes();
+        $attributes = $apiResourceAttribute->getAttributes();
         $this->pagination = Pagination::create($attributes);
         $this->persistenceSettings = PersistenceSettings::create($attributes['persistence'] ?? []);
         $this->uploadSettings = UploadSettings::create($attributes['upload'] ?? []);
         $this->responseCacheSettings = ResponseCacheSettings::create($attributes['cache'] ?? []);
         $this->cacheInvalidationSettings = CacheInvalidationSettings::create($attributes['cacheInvalidation'] ?? []);
 
-        foreach ($apiResourceAnnotation->getItemOperations() as $operationKey => $operationData) {
+        foreach ($apiResourceAttribute->getItemOperations() as $operationKey => $operationData) {
             $this->itemOperations[] = new ItemOperation($operationKey, $this, $operationData);
         }
 
-        foreach ($apiResourceAnnotation->getCollectionOperations() as $operationKey => $operationData) {
+        foreach ($apiResourceAttribute->getCollectionOperations() as $operationKey => $operationData) {
             $this->collectionOperations[] = new CollectionOperation($operationKey, $this, $operationData);
         }
 

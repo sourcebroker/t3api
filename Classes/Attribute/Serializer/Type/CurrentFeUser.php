@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SourceBroker\T3api\Attribute\Serializer\Type;
+
+use SourceBroker\T3api\Serializer\Handler\CurrentFeUserHandler;
+
+#[\Attribute(\Attribute::TARGET_PROPERTY)]
+class CurrentFeUser implements TypeInterface
+{
+    protected string $feUserClass;
+
+    public function __construct(string $feUserClass)
+    {
+        if ($feUserClass === '') {
+            throw new \InvalidArgumentException(
+                sprintf(
+                    '`%s` needs a value representing the fe user class.',
+                    self::class
+                ),
+                1609190297409
+            );
+        }
+
+        if (!class_exists($feUserClass)) {
+            throw new \InvalidArgumentException(
+                sprintf(
+                    'Class `%s` which should represent the fe user for `%s` does not exist.',
+                    $feUserClass,
+                    self::class
+                ),
+                1609190501468
+            );
+        }
+
+        $this->feUserClass = $feUserClass;
+    }
+
+    public function getParams(): array
+    {
+        return [$this->feUserClass];
+    }
+
+    public function getName(): string
+    {
+        return CurrentFeUserHandler::TYPE;
+    }
+}

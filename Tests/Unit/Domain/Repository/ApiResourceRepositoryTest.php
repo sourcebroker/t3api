@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\Test;
 use SourceBroker\T3api\Domain\Repository\ApiResourceRepository;
 use SourceBroker\T3api\Factory\ApiResourceFactory;
 use SourceBroker\T3api\Routing\Enhancer\ResourceEnhancer;
+use SourceBroker\T3api\Service\ApiYamlConfigurationReader;
 use SourceBroker\T3api\Service\ReflectionService;
 use SourceBroker\T3api\Service\SiteService;
 use TYPO3\CMS\Core\Cache\CacheManager;
@@ -77,6 +78,22 @@ class ApiResourceRepositoryTest extends UnitTestCase
         );
     }
 
+    #[Test]
+    public function repositoryCanBeCreatedWithArgumentsOfPreviousVersion(): void
+    {
+        $cacheManager = self::createStub(CacheManager::class);
+        $cacheManager->method('getCache')->willReturn(self::createStub(FrontendInterface::class));
+
+        self::assertInstanceOf(
+            ApiResourceRepository::class,
+            new ApiResourceRepository(
+                $cacheManager,
+                self::createStub(ReflectionService::class),
+                self::createStub(ApiResourceFactory::class)
+            )
+        );
+    }
+
     private function createApiResourceRepository(): ApiResourceRepository
     {
         $cache = self::createStub(FrontendInterface::class);
@@ -91,7 +108,8 @@ class ApiResourceRepositoryTest extends UnitTestCase
         return new ApiResourceRepository(
             $cacheManager,
             self::createStub(ReflectionService::class),
-            self::createStub(ApiResourceFactory::class)
+            self::createStub(ApiResourceFactory::class),
+            new ApiYamlConfigurationReader([])
         );
     }
 

@@ -15,12 +15,7 @@ Default direction can be set as the strategy of the property. It is used when th
 
 .. code-block:: php
 
-   /**
-    * @T3api\ApiFilter(
-    *     OrderFilter::class,
-    *     properties={"title": "asc", "datetime": "desc"}
-    * )
-    */
+   #[T3api\ApiFilter(OrderFilter::class, properties: ['title' => 'asc', 'datetime' => 'desc'])]
 
 When the client does not send any ``order`` parameter, the collection is ordered with default ordering of the repository.
 
@@ -28,24 +23,21 @@ It may happen that conflict of names will occur if ``order`` is also the name of
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
    use SourceBroker\T3api\Filter\OrderFilter;
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/news/news",
-    *          },
-    *     },
-    * )
-    *
-    * @T3api\ApiFilter(
-    *     OrderFilter::class,
-    *     properties={"title","datetime"},
-    *     arguments={"orderParameterName": "myOrderParameterName"},
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/news/news',
+           ],
+       ],
+   )]
+   #[T3api\ApiFilter(
+       OrderFilter::class,
+       properties: ['title', 'datetime'],
+       arguments: ['orderParameterName' => 'myOrderParameterName'],
+   )]
    class News extends \GeorgRinger\News\Domain\Model\News
    {
    }

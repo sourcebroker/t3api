@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Service;
 
-use Doctrine\Common\Annotations\AnnotationReader;
-use SourceBroker\T3api\Annotation\Serializer\Exclude;
-use SourceBroker\T3api\Annotation\Serializer\Groups;
-use SourceBroker\T3api\Annotation\Serializer\MaxDepth;
-use SourceBroker\T3api\Annotation\Serializer\ReadOnlyProperty;
-use SourceBroker\T3api\Annotation\Serializer\SerializedName;
-use SourceBroker\T3api\Annotation\Serializer\Type\TypeInterface;
-use SourceBroker\T3api\Annotation\Serializer\VirtualProperty;
+use SourceBroker\T3api\Attribute\Serializer\Exclude;
+use SourceBroker\T3api\Attribute\Serializer\Groups;
+use SourceBroker\T3api\Attribute\Serializer\MaxDepth;
+use SourceBroker\T3api\Attribute\Serializer\ReadOnlyProperty;
+use SourceBroker\T3api\Attribute\Serializer\SerializedName;
+use SourceBroker\T3api\Attribute\Serializer\Type\TypeInterface;
+use SourceBroker\T3api\Attribute\Serializer\VirtualProperty;
+use SourceBroker\T3api\Utility\ConfigurationFileUtility;
 use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
 use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
 use Symfony\Component\PropertyInfo\PropertyTypeExtractorInterface;
@@ -20,6 +20,18 @@ use Symfony\Component\Yaml\Yaml;
 
 class SerializerMetadataService
 {
+    public const DIRECTORY = 'Configuration/T3api/Serialization/';
+
+    protected const CONFIGURATIONS = [
+        Exclude::class,
+        Groups::class,
+        MaxDepth::class,
+        ReadOnlyProperty::class,
+        SerializedName::class,
+        TypeInterface::class,
+        VirtualProperty::class,
+    ];
+
     /**
      * @var string[]
      */
@@ -92,14 +104,9 @@ class SerializerMetadataService
         static $parsedMetadata;
 
         if ($parsedMetadata === null) {
-            foreach ($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['serializerMetadataDirs'] as $serializerMetadataDir) {
-                $files = glob(rtrim($serializerMetadataDir, '/') . '/*.yml');
-
-                if (!empty($files)) {
-                    foreach ($files as $file) {
-                        $parsedMetadata = array_replace_recursive($parsedMetadata ?? [], Yaml::parseFile($file));
-                    }
-                }
+            $parsedMetadata = [];
+            foreach (self::getMetadataFiles() as $file) {
+                $parsedMetadata = array_replace_recursive($parsedMetadata, Yaml::parseFile($file) ?? []);
             }
         }
 
@@ -107,15 +114,38 @@ class SerializerMetadataService
     }
 
     /**
+     * Files of registered directories first, then files of `Configuration/T3api/Serialization/` of loaded extensions,
+     * which are not loaded again when their directory is registered too.
+     *
+     * @return string[]
+     */
+    protected static function getMetadataFiles(): array
+    {
+        $files = [];
+        $registeredDirectories = [];
+        foreach ($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['t3api']['serializerMetadataDirs'] as $serializerMetadataDir) {
+            $files[] = glob(rtrim($serializerMetadataDir, '/') . '/*.yml') ?: [];
+            $registeredDirectories[] = realpath($serializerMetadataDir);
+        }
+
+        $files[] = array_values(array_filter(
+            ConfigurationFileUtility::getYamlFilesOfLoadedExtensions(self::DIRECTORY),
+            static fn(string $file): bool => !in_array(realpath(dirname($file)), $registeredDirectories, true)
+        ));
+
+        return array_merge(...$files);
+    }
+
+    /**
      * @return array{properties: mixed[], virtual_properties: mixed[]}
      */
     protected static function getForClass(\ReflectionClass $reflectionClass): array
     {
-        $annotationReader = new AnnotationReader();
+        $apiConfigurationReader = new ApiConfigurationReader();
 
         return [
-            'properties' => self::getProperties($reflectionClass, $annotationReader),
-            'virtual_properties' => self::getVirtualProperties($reflectionClass, $annotationReader),
+            'properties' => self::getProperties($reflectionClass, $apiConfigurationReader),
+            'virtual_properties' => self::getVirtualProperties($reflectionClass, $apiConfigurationReader),
         ];
     }
 
@@ -138,13 +168,13 @@ class SerializerMetadataService
 
     protected static function getProperties(
         \ReflectionClass $reflectionClass,
-        AnnotationReader $annotationReader
+        ApiConfigurationReader $apiConfigurationReader
     ): array {
         $properties = [];
 
         foreach ($reflectionClass->getProperties() as $reflectionProperty) {
-            $properties[$reflectionProperty->getName()] = self::getPropertyMetadataFromAnnotations(
-                $annotationReader->getPropertyAnnotations($reflectionProperty)
+            $properties[$reflectionProperty->getName()] = self::getPropertyMetadataFromConfigurations(
+                $apiConfigurationReader->getMemberConfigurations($reflectionProperty, self::CONFIGURATIONS)
             );
             if (empty($properties[$reflectionProperty->getName()]['type'])) {
                 $type = self::getPropertyType($reflectionClass->getName(), $reflectionProperty->getName());
@@ -160,13 +190,16 @@ class SerializerMetadataService
 
     protected static function getVirtualProperties(
         \ReflectionClass $reflectionClass,
-        AnnotationReader $annotationReader
+        ApiConfigurationReader $apiConfigurationReader
     ): array {
         $virtualProperties = [];
 
         foreach ($reflectionClass->getMethods(\ReflectionMethod::IS_PUBLIC) as $reflectionMethod) {
-            /** @var VirtualProperty $virtualProperty */
-            $virtualProperty = $annotationReader->getMethodAnnotation($reflectionMethod, VirtualProperty::class);
+            $configurations = $apiConfigurationReader->getMemberConfigurations($reflectionMethod, self::CONFIGURATIONS);
+            $virtualProperty = array_values(array_filter(
+                $configurations,
+                static fn(object $configuration): bool => $configuration instanceof VirtualProperty
+            ))[0] ?? null;
 
             if (!$virtualProperty instanceof VirtualProperty) {
                 continue;
@@ -189,7 +222,7 @@ class SerializerMetadataService
                     'name' => $propertyName,
                     'serialized_name' => $propertyName,
                 ],
-                self::getPropertyMetadataFromAnnotations($annotationReader->getMethodAnnotations($reflectionMethod))
+                self::getPropertyMetadataFromConfigurations($configurations)
             );
 
             if (empty($virtualProperties[$reflectionMethod->getName()]['type'])) {
@@ -260,33 +293,33 @@ class SerializerMetadataService
     }
 
     /**
-     * @param object[] $annotations
+     * @param object[] $configurations
      */
-    protected static function getPropertyMetadataFromAnnotations(array $annotations): array
+    protected static function getPropertyMetadataFromConfigurations(array $configurations): array
     {
         $metadata = [];
 
-        foreach ($annotations as $annotation) {
-            if ($annotation instanceof Groups) {
-                $metadata['groups'] = $annotation->groups;
-            } elseif ($annotation instanceof TypeInterface) {
-                $metadata['type'] = $annotation->getName();
+        foreach ($configurations as $configuration) {
+            if ($configuration instanceof Groups) {
+                $metadata['groups'] = $configuration->groups;
+            } elseif ($configuration instanceof TypeInterface) {
+                $metadata['type'] = $configuration->getName();
 
-                if ($annotation->getParams() !== []) {
-                    $metadata['type'] .= sprintf('<%s>', static::encodeToHandlerParams($annotation->getParams()));
+                if ($configuration->getParams() !== []) {
+                    $metadata['type'] .= sprintf('<%s>', static::encodeToHandlerParams($configuration->getParams()));
                 }
-            } elseif ($annotation instanceof ReadOnlyProperty) {
-                $metadata['read_only'] = $annotation->readOnly;
-            } elseif ($annotation instanceof Exclude) {
-                if ($annotation->if !== '') {
-                    $metadata['exclude_if'] = $annotation->if;
+            } elseif ($configuration instanceof ReadOnlyProperty) {
+                $metadata['read_only'] = $configuration->readOnly;
+            } elseif ($configuration instanceof Exclude) {
+                if ($configuration->if !== '') {
+                    $metadata['exclude_if'] = $configuration->if;
                 } else {
                     $metadata['exclude'] = true;
                 }
-            } elseif ($annotation instanceof MaxDepth) {
-                $metadata['max_depth'] = $annotation->depth;
-            } elseif ($annotation instanceof SerializedName) {
-                $metadata['serialized_name'] = $annotation->name;
+            } elseif ($configuration instanceof MaxDepth) {
+                $metadata['max_depth'] = $configuration->depth;
+            } elseif ($configuration instanceof SerializedName) {
+                $metadata['serialized_name'] = $configuration->name;
             }
         }
 

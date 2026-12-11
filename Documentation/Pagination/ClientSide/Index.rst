@@ -11,22 +11,20 @@ By default client can only choose the page number. Two more options can be opene
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
 
-   /**
-    * @T3api\ApiResource(
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/news/news",
-    *          },
-    *     },
-    *     attributes={
-    *          "pagination_client_enabled"=true,
-    *          "pagination_client_items_per_page"=true,
-    *          "maximum_items_per_page"=100,
-    *     }
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/news/news',
+           ],
+       ],
+       attributes: [
+           'pagination_client_enabled' => true,
+           'pagination_client_items_per_page' => true,
+           'maximum_items_per_page' => 100,
+       ],
+   )]
    class News extends \GeorgRinger\News\Domain\Model\News
    {
    }

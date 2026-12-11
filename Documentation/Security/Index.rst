@@ -18,38 +18,36 @@ Every operation accepts two attributes:
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/votes",
-    *          },
-    *          "post"={
-    *              "method"="POST",
-    *              "path"="/votes",
-    *              "security"="frontend.user.isLoggedIn",
-    *          },
-    *     },
-    *     itemOperations={
-    *          "get"={
-    *              "path"="/votes/{id}",
-    *          },
-    *          "patch"={
-    *              "method"="PATCH",
-    *              "path"="/votes/{id}",
-    *              "security"="frontend.user.isLoggedIn && object.getUser().getUid() == frontend.user.userId",
-    *              "security_post_denormalize"="object.getUser().getUid() == frontend.user.userId",
-    *          },
-    *          "delete"={
-    *              "method"="DELETE",
-    *              "path"="/votes/{id}",
-    *              "security"="backend.user.isAdmin",
-    *          },
-    *     },
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/votes',
+           ],
+           'post' => [
+               'method' => 'POST',
+               'path' => '/votes',
+               'security' => 'frontend.user.isLoggedIn',
+           ],
+       ],
+       itemOperations: [
+           'get' => [
+               'path' => '/votes/{id}',
+           ],
+           'patch' => [
+               'method' => 'PATCH',
+               'path' => '/votes/{id}',
+               'security' => 'frontend.user.isLoggedIn && object.getUser().getUid() == frontend.user.userId',
+               'security_post_denormalize' => 'object.getUser().getUid() == frontend.user.userId',
+           ],
+           'delete' => [
+               'method' => 'DELETE',
+               'path' => '/votes/{id}',
+               'security' => 'backend.user.isAdmin',
+           ],
+       ],
+   )]
    class Vote extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
    {
    }
@@ -75,38 +73,36 @@ Do not allow to write ``pid``: when an operation sets ``denormalizationContext``
 
 .. code-block:: php
 
-   /**
-    * @T3api\ApiResource (
-    *     attributes={
-    *          "persistence"={"storagePid"="3"}
-    *     },
-    *     collectionOperations={
-    *          "get"={"path"="/products"},
-    *          "post"={
-    *              "method"="POST",
-    *              "path"="/products",
-    *              "denormalizationContext"={"groups"={"api_write_product"}},
-    *          },
-    *     },
-    *     itemOperations={
-    *          "get"={
-    *              "path"="/products/{id}",
-    *              "security"="object.getPid() in t3apiOperation.getPersistenceSettings().getStoragePids()",
-    *          },
-    *          "patch"={
-    *              "method"="PATCH",
-    *              "path"="/products/{id}",
-    *              "security"="object.getPid() in t3apiOperation.getPersistenceSettings().getStoragePids()",
-    *              "denormalizationContext"={"groups"={"api_write_product"}},
-    *          },
-    *          "delete"={
-    *              "method"="DELETE",
-    *              "path"="/products/{id}",
-    *              "security"="object.getPid() in t3apiOperation.getPersistenceSettings().getStoragePids()",
-    *          },
-    *     },
-    * )
-    */
+   #[T3api\ApiResource(
+       attributes: [
+           'persistence' => ['storagePid' => '3'],
+       ],
+       collectionOperations: [
+           'get' => ['path' => '/products'],
+           'post' => [
+               'method' => 'POST',
+               'path' => '/products',
+               'denormalizationContext' => ['groups' => ['api_write_product']],
+           ],
+       ],
+       itemOperations: [
+           'get' => [
+               'path' => '/products/{id}',
+               'security' => 'object.getPid() in t3apiOperation.getPersistenceSettings().getStoragePids()',
+           ],
+           'patch' => [
+               'method' => 'PATCH',
+               'path' => '/products/{id}',
+               'security' => 'object.getPid() in t3apiOperation.getPersistenceSettings().getStoragePids()',
+               'denormalizationContext' => ['groups' => ['api_write_product']],
+           ],
+           'delete' => [
+               'method' => 'DELETE',
+               'path' => '/products/{id}',
+               'security' => 'object.getPid() in t3apiOperation.getPersistenceSettings().getStoragePids()',
+           ],
+       ],
+   )]
 
 ``t3apiOperation.getPersistenceSettings().getStoragePids()`` contains the pages from ``storagePid`` only, without subpages of ``recursive`` - list the pages in the expression when you use ``recursive``.
 
@@ -121,18 +117,16 @@ Built-in and custom filters can be enabled conditionally. Instead of a strategy 
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
    use SourceBroker\T3api\Filter\SearchFilter;
 
-   /**
-    * @T3api\ApiFilter(
-    *     SearchFilter::class,
-    *     properties={
-    *          "lastName": "partial",
-    *          "email": {"name": "partial", "condition": "backend.user.isLoggedIn"},
-    *     },
-    * )
-    */
+   #[T3api\ApiFilter(
+       SearchFilter::class,
+       properties: [
+           'lastName' => 'partial',
+           'email' => ['name' => 'partial', 'condition' => 'backend.user.isLoggedIn'],
+       ],
+   )]
    class User extends \TYPO3\CMS\Extbase\Domain\Model\FrontendUser
    {
    }

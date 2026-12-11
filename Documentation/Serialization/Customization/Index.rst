@@ -7,12 +7,12 @@ Expression language
 JMS serializer, which is used by t3api, supports Symfony expression language in serialization metadata. Expressions can be used to:
 
 - compute a virtual property (``exp`` key of ``virtual_properties`` in :ref:`YAML metadata <serialization_yaml-metadata>`),
-- exclude or expose a property conditionally (``exclude_if`` / ``expose_if`` in YAML, or t3api annotation ``@T3api\Serializer\Exclude(if="...")``),
+- exclude or expose a property conditionally (``exclude_if`` / ``expose_if`` in YAML, or t3api attribute ``#[T3api\Serializer\Exclude(if: "...")]``),
 - exclude a whole class conditionally (``exclude_if`` on class level in YAML).
 
 .. important::
 
-   T3api builds serializer metadata only from its own annotations (``\SourceBroker\T3api\Annotation\Serializer\*``) and YAML metadata. JMS annotations (``@JMS\Serializer\Annotation\...``) in model classes are **ignored**, so use YAML for everything which t3api annotations do not cover (e.g. ``exp``, ``expose_if``).
+   T3api builds serializer metadata only from its own attributes (``\SourceBroker\T3api\Attribute\Serializer\*``) and YAML metadata. JMS annotations (``@JMS\Serializer\Annotation\...``) in model classes are **ignored**, so use YAML for everything which t3api attributes do not cover (e.g. ``exp``, ``expose_if``).
 
 Variables
 ==========
@@ -72,28 +72,24 @@ Property returned only if a custom attribute is set in ``normalizationContext`` 
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
 
-   /**
-    * @T3api\ApiResource(
-    *     itemOperations={
-    *          "get"={
-    *              "path"="/users/{id}",
-    *          },
-    *          "get_full"={
-    *              "path"="/users/{id}/full",
-    *              "normalizationContext"={
-    *                  "includeEmail"=true
-    *              },
-    *          },
-    *     },
-    * )
-    */
+   #[T3api\ApiResource(
+       itemOperations: [
+           'get' => [
+               'path' => '/users/{id}',
+           ],
+           'get_full' => [
+               'path' => '/users/{id}/full',
+               'normalizationContext' => [
+                   'includeEmail' => true,
+               ],
+           ],
+       ],
+   )]
    class User extends \TYPO3\CMS\Extbase\Domain\Model\FrontendUser
    {
-       /**
-        * @T3api\Serializer\Exclude(if="!context.hasAttribute('includeEmail')")
-        */
+       #[T3api\Serializer\Exclude(if: "!context.hasAttribute('includeEmail')")]
        protected $email = '';
    }
 

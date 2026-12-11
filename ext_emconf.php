@@ -3,7 +3,7 @@
 /** @var string $_EXTKEY */
 $EM_CONF[$_EXTKEY] = [
     'title' => 'T3api',
-    'description' => 'REST API for your TYPO3 project. Config with annotations, build in filtering, pagination, typolinks, image processing, serialization contexts, responses in Hydra/JSON-LD format.',
+    'description' => 'REST API for your TYPO3 project. Config with PHP attributes or YAML, build in filtering, pagination, typolinks, image processing, serialization contexts, responses in Hydra/JSON-LD format.',
     'category' => 'plugin',
     'author' => 'Inscript Team',
     'author_email' => 'office@inscript.dev',

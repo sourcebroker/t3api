@@ -14,22 +14,17 @@ Syntax: ``?property=<int>`` or ``?property[]=<int>&property[]=<int>``.
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
    use SourceBroker\T3api\Filter\NumericFilter;
 
-   /**
-    * @T3api\ApiResource (
-    *     collectionOperations={
-    *          "get"={
-    *              "path"="/users",
-    *          },
-    *     },
-    * )
-    * @T3api\ApiFilter(
-    *     NumericFilter::class,
-    *     properties={"address.number", "age"},
-    * )
-    */
+   #[T3api\ApiResource(
+       collectionOperations: [
+           'get' => [
+               'path' => '/users',
+           ],
+       ],
+   )]
+   #[T3api\ApiFilter(NumericFilter::class, properties: ['address.number', 'age'])]
    class User extends \TYPO3\CMS\Extbase\Domain\Model\FrontendUser
    {
    }
@@ -41,7 +36,7 @@ Syntax: ``?property=<int>`` or ``?property[]=<int>&property[]=<int>``.
 
 .. admonition:: Real examples. Run "ddev restart && ddev ci 14" and try those links below.
 
-   News resource of testing instance has ``NumericFilter`` configured for ``pid`` property: ``@T3api\ApiFilter(NumericFilter::class, properties={"pid"})``.
+   News resource of testing instance has ``NumericFilter`` configured for ``pid`` property: ``#[T3api\ApiFilter(NumericFilter::class, properties: ['pid'])]``.
 
    * | Get list of news stored on page (folder) with uid 6:
      | `https://14.t3api.ddev.site/_api/news/news?pid=6 <https://14.t3api.ddev.site/_api/news/news?pid=6>`__

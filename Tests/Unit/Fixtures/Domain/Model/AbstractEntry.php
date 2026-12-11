@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model;
 
-use SourceBroker\T3api\Annotation\Serializer\ReadOnlyProperty;
-use SourceBroker\T3api\Annotation\Serializer\VirtualProperty;
+use SourceBroker\T3api\Attribute\Serializer\ReadOnlyProperty;
+use SourceBroker\T3api\Attribute\Serializer\VirtualProperty;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 
 abstract class AbstractEntry implements TaggableInterface, IdentifiableInterface
 {
     use ContactDataTrait;
 
-    /**
-     * @ReadOnlyProperty
-     */
+    #[ReadOnlyProperty]
     protected int $id;
 
     /**
@@ -35,27 +33,27 @@ abstract class AbstractEntry implements TaggableInterface, IdentifiableInterface
     }
 
     /**
-     * @VirtualProperty
      * @return int[]
      */
+    #[VirtualProperty]
     public function getTagIds(): array
     {
         return [122, 83, 110];
     }
 
     /**
-     * @VirtualProperty("groupIds")
      * @return array<int>
      */
+    #[VirtualProperty('groupIds')]
     public function getIdsOfAssignedGroups(): array
     {
         return [10, 27, 35];
     }
 
     /**
-     * @VirtualProperty
      * @return ObjectStorage<Tag>
      */
+    #[VirtualProperty]
     public function getTags(): ObjectStorage
     {
         return new ObjectStorage();

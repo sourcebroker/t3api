@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace T3apiTests\FunctionalTest\Domain\Model;
 
-use SourceBroker\T3api\Annotation\ApiFilter;
-use SourceBroker\T3api\Annotation\ApiResource;
+use SourceBroker\T3api\Attribute\ApiFilter;
+use SourceBroker\T3api\Attribute\ApiResource;
 use SourceBroker\T3api\Filter\OrderFilter;
 use SourceBroker\T3api\Filter\SearchFilter;
 use T3apiTests\FunctionalTest\Filter\CategoryOrderFilter;
@@ -15,70 +15,40 @@ use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 
 /**
- * Dedicated resource for filter and pagination functional tests — kept separate from `Book`
+ * Dedicated resource for filter and pagination functional tests - kept separate from `Book`
  * (the response-cache resource) so that each feature area owns its resource configuration and
  * fixture data, and changes to one never ripple into the other's tests.
  *
- * @ApiResource(
- *     attributes={
- *         "pagination_client_items_per_page": true
- *     },
- *     collectionOperations={
- *         "get": {
- *             "path": "/products"
- *         }
- *     },
- *     itemOperations={
- *         "get": {
- *             "path": "/products/{id}"
- *         }
- *     }
- * )
- *
- * @ApiFilter(
- *     FixedOrderFilter::class,
- *     arguments={"parameterName": "fixedOrder"}
- * )
- *
- * @ApiFilter(
- *     FixedOrderFilter::class,
- *     arguments={"parameterName": "tieBreakOrder"}
- * )
- *
- * @ApiFilter(
- *     FixedOrderFilter::class,
- *     arguments={"parameterName": "fixedOrderAfterOrder", "rankingPrecedence": "afterOrderFilter"}
- * )
- *
- * @ApiFilter(
- *     SearchFilter::class,
- *     properties={"tags.title": "partial"}
- * )
- *
- * @ApiFilter(
- *     OrderFilter::class,
- *     properties={"title", "category"}
- * )
- *
- * @ApiFilter(
- *     MaxTitleLengthFilter::class,
- *     arguments={"parameterName": "maxTitleLength"}
- * )
- *
  * Query modifiers run in the sorted order of their parameter names (Symfony normalizes the
  * query string) - `charLimit` sorts before `fixedOrder`, `maxTitleLength` after it, so the two
- * declarations cover both hand-off directions between the statement modifiers.
- *
- * @ApiFilter(
- *     MaxTitleLengthFilter::class,
- *     arguments={"parameterName": "charLimit"}
- * )
- *
- * @ApiFilter(
- *     CategoryOrderFilter::class,
- *     arguments={"parameterName": "categoryOrder"}
- * )
+ * `MaxTitleLengthFilter` declarations cover both hand-off directions between the statement modifiers.
  */
+#[ApiResource(
+    collectionOperations: [
+        'get' => [
+            'path' => '/products',
+        ],
+    ],
+    itemOperations: [
+        'get' => [
+            'path' => '/products/{id}',
+        ],
+    ],
+    attributes: [
+        'pagination_client_items_per_page' => true,
+    ],
+)]
+#[ApiFilter(FixedOrderFilter::class, arguments: ['parameterName' => 'fixedOrder'])]
+#[ApiFilter(FixedOrderFilter::class, arguments: ['parameterName' => 'tieBreakOrder'])]
+#[ApiFilter(
+    FixedOrderFilter::class,
+    arguments: ['parameterName' => 'fixedOrderAfterOrder', 'rankingPrecedence' => 'afterOrderFilter']
+)]
+#[ApiFilter(MaxTitleLengthFilter::class, arguments: ['parameterName' => 'maxTitleLength'])]
+#[ApiFilter(MaxTitleLengthFilter::class, arguments: ['parameterName' => 'charLimit'])]
+#[ApiFilter(CategoryOrderFilter::class, arguments: ['parameterName' => 'categoryOrder'])]
+#[ApiFilter(SearchFilter::class, properties: ['tags.title' => 'partial'])]
+#[ApiFilter(OrderFilter::class, properties: ['title', 'category'])]
 class Product extends AbstractEntity
 {
     protected string $title = '';

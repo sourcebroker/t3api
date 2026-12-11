@@ -15,35 +15,33 @@ Enabling
 ========
 
 Caching is opt-in per resource model via the ``cache`` key of the
-``@ApiResource`` ``attributes`` array - the same array used for pagination,
+``ApiResource`` attribute ``attributes`` argument (array) - the same array used for pagination,
 persistence and upload settings:
 
 .. code-block:: php
 
-    use SourceBroker\T3api\Annotation\ApiResource;
+    use SourceBroker\T3api\Attribute\ApiResource;
 
-    /**
-     * @ApiResource(
-     *     attributes={
-     *         "cache"={
-     *             "lifetime"=3600,
-     *             "readCondition"="request.query.get('refresh') == null",
-     *             "identifierExpressions"={
-     *                 "context.getPropertyFromAspect('frontend.user', 'groupIds', '')"
-     *             }
-     *         }
-     *     }
-     * )
-     */
+    #[ApiResource(
+        attributes: [
+            'cache' => [
+                'lifetime' => 3600,
+                'readCondition' => "request.query.get('refresh') == null",
+                'identifierExpressions' => [
+                    "context.getPropertyFromAspect('frontend.user', 'groupIds', '')",
+                ],
+            ],
+        ],
+    )]
     class Book extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     {
     }
 
-There is no separate caching annotation - all cache configuration lives
-inside this ``attributes={"cache"={...}}`` block, at resource level and,
+There is no separate caching attribute - all cache configuration lives
+inside this ``attributes: ['cache' => [...]]`` block, at resource level and,
 as described next, per operation. Write-triggered cache invalidation is
 configured separately, via the sibling
-``attributes={"cacheInvalidation"={...}}`` block, see
+``attributes: ['cacheInvalidation' => [...]]`` block, see
 :ref:`response-cache-invalidation`.
 
 .. warning::
@@ -94,18 +92,16 @@ otherwise capture - a request header, or a TYPO3 Context aspect via the
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     attributes={
-     *         "cache"={
-     *             "identifierExpressions"={
-     *                 "request.headers.get('X-App-Version')",
-     *                 "context.getPropertyFromAspect('frontend.user', 'groupIds', '')"
-     *             }
-     *         }
-     *     }
-     * )
-     */
+    #[ApiResource(
+        attributes: [
+            'cache' => [
+                'identifierExpressions' => [
+                    "request.headers.get('X-App-Version')",
+                    "context.getPropertyFromAspect('frontend.user', 'groupIds', '')",
+                ],
+            ],
+        ],
+    )]
 
 Two requests differing in any one of the declared expressions' results
 produce distinct cache entries; two requests agreeing on every expression's
@@ -127,15 +123,13 @@ frontend user:
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     attributes={
-     *         "cache"={
-     *             "identifierExpressions"={"frontend.user.userGroupIds"}
-     *         }
-     *     }
-     * )
-     */
+    #[ApiResource(
+        attributes: [
+            'cache' => [
+                'identifierExpressions' => ['frontend.user.userGroupIds'],
+            ],
+        ],
+    )]
 
 Each combination of frontend user groups gets separate cache entries;
 anonymous visitors share one entry. Add it only to resources whose output
@@ -144,9 +138,9 @@ the number of stored entries.
 
 .. note::
    A non-empty ``cache`` block enables caching automatically - there is no
-   need to add ``"enabled"=true`` yourself. An empty (or absent) ``cache``
-   block leaves caching disabled. An explicit ``"enabled"`` key always wins
-   over this rule, in either direction, so ``"cache"={"enabled"=false}``
+   need to add ``'enabled' => true`` yourself. An empty (or absent) ``cache``
+   block leaves caching disabled. An explicit ``'enabled'`` key always wins
+   over this rule, in either direction, so ``'cache' => ['enabled' => false]``
    still disables caching even when other keys are also given. This applies
    both at resource level and, as described next, per operation.
 
@@ -155,37 +149,35 @@ Per-operation override
 
 The resource-level ``cache`` block is the base setting. Every operation
 (item and collection) inherits it, but can override individual keys via its
-own ``attributes={"cache"={...}}`` - only the given keys are overridden, the
+own ``'attributes' => ['cache' => [...]]`` - only the given keys are overridden, the
 rest cascade down from the resource. This allows disabling caching (or
 changing its behaviour) for a single operation while leaving the others
 cached:
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     attributes={
-     *         "cache"={"lifetime"=3600}
-     *     },
-     *     collectionOperations={
-     *          "get"={
-     *              "method"="GET",
-     *              "path"="/books",
-     *          },
-     *     },
-     *     itemOperations={
-     *          "get"={
-     *              "method"="GET",
-     *              "path"="/books/{id}",
-     *              "attributes"={
-     *                  "cache"={
-     *                      "enabled"=false,
-     *                  },
-     *              },
-     *          },
-     *     },
-     * )
-     */
+    #[ApiResource(
+        attributes: [
+            'cache' => ['lifetime' => 3600],
+        ],
+        collectionOperations: [
+            'get' => [
+                'method' => 'GET',
+                'path' => '/books',
+            ],
+        ],
+        itemOperations: [
+            'get' => [
+                'method' => 'GET',
+                'path' => '/books/{id}',
+                'attributes' => [
+                    'cache' => [
+                        'enabled' => false,
+                    ],
+                ],
+            ],
+        ],
+    )]
     class Book extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     {
     }
@@ -206,18 +198,16 @@ default stays disabled):
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     itemOperations={
-     *          "get"={
-     *              "path"="/books/{id}",
-     *              "attributes"={
-     *                  "cache"={"lifetime"=60},
-     *              },
-     *          },
-     *     },
-     * )
-     */
+    #[ApiResource(
+        itemOperations: [
+            'get' => [
+                'path' => '/books/{id}',
+                'attributes' => [
+                    'cache' => ['lifetime' => 60],
+                ],
+            ],
+        ],
+    )]
     class Book extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     {
     }
@@ -254,13 +244,11 @@ This enables a refresh mechanism:
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     attributes={
-     *         "cache"={"readCondition"="request.query.get('refresh') == null"}
-     *     }
-     * )
-     */
+    #[ApiResource(
+        attributes: [
+            'cache' => ['readCondition' => "request.query.get('refresh') == null"],
+        ],
+    )]
 
 A request carrying ``?refresh=1`` skips the cache lookup, produces a fresh
 response and (with an empty or satisfied ``writeCondition``) overwrites the
@@ -320,16 +308,14 @@ cached response:
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     attributes={
-     *         "cache"={
-     *             "readCondition"="!frontend.user.isLoggedIn",
-     *             "writeCondition"="!frontend.user.isLoggedIn"
-     *         }
-     *     }
-     * )
-     */
+    #[ApiResource(
+        attributes: [
+            'cache' => [
+                'readCondition' => '!frontend.user.isLoggedIn',
+                'writeCondition' => '!frontend.user.isLoggedIn',
+            ],
+        ],
+    )]
 
 ``frontend.user`` is the built-in variable with current frontend user
 information, the same one used in ``security`` expressions (see
@@ -347,13 +333,11 @@ already-fresh cache hit instead of triggering the rebuild themselves:
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     attributes={
-     *         "cache"={"readCondition"="request.query.get('refresh') == null"}
-     *     }
-     * )
-     */
+    #[ApiResource(
+        attributes: [
+            'cache' => ['readCondition' => "request.query.get('refresh') == null"],
+        ],
+    )]
 
 **Debug bypass** - a request investigated with ``?debug=1`` should reflect
 the current state exactly, and must not pollute the cache with a
@@ -361,16 +345,14 @@ debug-flavoured response for later, real requests:
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     attributes={
-     *         "cache"={
-     *             "readCondition"="request.query.get('debug') == null",
-     *             "writeCondition"="request.query.get('debug') == null"
-     *         }
-     *     }
-     * )
-     */
+    #[ApiResource(
+        attributes: [
+            'cache' => [
+                'readCondition' => "request.query.get('debug') == null",
+                'writeCondition' => "request.query.get('debug') == null",
+            ],
+        ],
+    )]
 
 A request carrying ``?debug=1`` neither reads from, nor writes to, the
 cache - it is entirely bypassed for the duration of that request.
@@ -537,15 +519,13 @@ too, at zero extra invalidation code:
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     attributes={
-     *         "cache"={
-     *             "tags"={"pages", "tt_content"}
-     *         }
-     *     }
-     * )
-     */
+    #[ApiResource(
+        attributes: [
+            'cache' => [
+                'tags' => ['pages', 'tt_content'],
+            ],
+        ],
+    )]
     class StaticPage
     {
     }
@@ -603,21 +583,19 @@ worked example):
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     itemOperations={
-     *         "toggleFavorite"={
-     *             "method"="POST",
-     *             "path"="/recipes/{recipeId}/favorite",
-     *             "attributes"={
-     *                 "cacheInvalidation"={
-     *                     "tagExpressions"={"'tx_myext_domain_model_recipe_' ~ route['recipeId']"}
-     *                 }
-     *             }
-     *         }
-     *     }
-     * )
-     */
+    #[ApiResource(
+        itemOperations: [
+            'toggleFavorite' => [
+                'method' => 'POST',
+                'path' => '/recipes/{recipeId}/favorite',
+                'attributes' => [
+                    'cacheInvalidation' => [
+                        'tagExpressions' => ["'tx_myext_domain_model_recipe_' ~ route['recipeId']"],
+                    ],
+                ],
+            ],
+        ],
+    )]
 
 ``route['recipeId']`` reads the matched ``{recipeId}`` route parameter
 directly - the same ``route`` variable available to every other cache
@@ -630,20 +608,18 @@ invalidates its own author's cache, never anyone else's:
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     attributes={
-     *         "cache"={
-     *             "tagExpressions"={
-     *                 "frontend.user.isLoggedIn ? 'fe_user_' ~ frontend.user.userId : ''"
-     *             }
-     *         },
-     *         "cacheInvalidation"={
-     *             "tagExpressions"={"'fe_user_' ~ frontend.user.userId"}
-     *         }
-     *     }
-     * )
-     */
+    #[ApiResource(
+        attributes: [
+            'cache' => [
+                'tagExpressions' => [
+                    "frontend.user.isLoggedIn ? 'fe_user_' ~ frontend.user.userId : ''",
+                ],
+            ],
+            'cacheInvalidation' => [
+                'tagExpressions' => ["'fe_user_' ~ frontend.user.userId"],
+            ],
+        ],
+    )]
 
 ``frontend.user`` is the same built-in variable used in "Examples" above
 (see :ref:`response-cache-conditions`). An anonymous visitor's ``GET`` response evaluates the ``cache`` expression to
@@ -663,16 +639,14 @@ response, has no way to express for more than one book at a time:
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     attributes={
-     *         "cache"={
-     *             "tagExpressions"={"'fe_user_' ~ frontend.user.userId"},
-     *             "memberTagExpressions"={"'author_' ~ object.getAuthor().getUid()"}
-     *         }
-     *     }
-     * )
-     */
+    #[ApiResource(
+        attributes: [
+            'cache' => [
+                'tagExpressions' => ["'fe_user_' ~ frontend.user.userId"],
+                'memberTagExpressions' => ["'author_' ~ object.getAuthor().getUid()"],
+            ],
+        ],
+    )]
 
 ``tagExpressions`` still evaluates once per response, exactly as above -
 the current user does not change depending on which book is being looked at.
@@ -723,21 +697,19 @@ the whole flush, but a tag that is supposed to fire on every write
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     itemOperations={
-     *         "delete"={
-     *             "attributes"={
-     *                 "cacheInvalidation"={
-     *                     "tagExpressions"={
-     *                         "object != null ? 'tx_myext_domain_model_recipe_' ~ object.getUid() : ''"
-     *                     }
-     *                 }
-     *             }
-     *         }
-     *     }
-     * )
-     */
+    #[ApiResource(
+        itemOperations: [
+            'delete' => [
+                'attributes' => [
+                    'cacheInvalidation' => [
+                        'tagExpressions' => [
+                            "object != null ? 'tx_myext_domain_model_recipe_' ~ object.getUid() : ''",
+                        ],
+                    ],
+                ],
+            ],
+        ],
+    )]
 
 A ``PUT``/``PATCH``/``POST`` on this same operation set (sharing the
 resource-level ``cacheInvalidation`` block, or declaring the same expression
@@ -801,23 +773,21 @@ successfully.
 
 .. code-block:: php
 
-    use SourceBroker\T3api\Annotation\ApiResource;
+    use SourceBroker\T3api\Attribute\ApiResource;
 
-    /**
-     * @ApiResource(
-     *     itemOperations={
-     *         "toggleFavorite"={
-     *             "method"="POST",
-     *             "path"="/recipes/{recipeId}/favorite",
-     *             "attributes"={
-     *                 "cacheInvalidation"={
-     *                     "tagExpressions"={"'tx_myext_domain_model_recipe_' ~ route['recipeId']"}
-     *                 }
-     *             }
-     *         }
-     *     }
-     * )
-     */
+    #[ApiResource(
+        itemOperations: [
+            'toggleFavorite' => [
+                'method' => 'POST',
+                'path' => '/recipes/{recipeId}/favorite',
+                'attributes' => [
+                    'cacheInvalidation' => [
+                        'tagExpressions' => ["'tx_myext_domain_model_recipe_' ~ route['recipeId']"],
+                    ],
+                ],
+            ],
+        ],
+    )]
     class Recipe extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     {
     }

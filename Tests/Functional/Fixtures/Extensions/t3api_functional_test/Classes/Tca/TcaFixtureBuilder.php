@@ -6,7 +6,7 @@ namespace T3apiTests\FunctionalTest\Tca;
 
 /**
  * Shared skeleton for the fixture tables' TCA: every table uses the same ctrl section
- * (title label, soft delete, enable columns) and a single type — only the human-readable
+ * (title label, soft delete, enable columns) and a single type - only the human-readable
  * title, the columns and the showitem list differ per table.
  */
 final class TcaFixtureBuilder

@@ -1,0 +1,5 @@
+SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\PlainBook:
+  attributes:
+    cache:
+      lifetime: 120
+SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\CacheableBook: ~

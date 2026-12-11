@@ -57,14 +57,14 @@ The form below works in TYPO3 12, 13 and 14 (in TYPO3 14 you can use
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
-   use TYPO3\CMS\Extbase\Annotation\ORM\Cascade;
+   use SourceBroker\T3api\Attribute\ORM\Cascade;
+   use TYPO3\CMS\Extbase\Annotation\ORM\Cascade as ExtbaseCascade;
 
    /**
     * @var \TYPO3\CMS\Extbase\Persistence\ObjectStorage<\Vendor\Ext\Domain\Model\Step>
-    * @T3api\ORM\Cascade("persist")
     */
-   #[Cascade(['value' => 'remove'])]
+   #[Cascade('persist')]
+   #[ExtbaseCascade(['value' => 'remove'])]
    protected ObjectStorage $steps;
 
 An existing record which can not be found (also a hidden one) returns ``400 Bad Request``. A record passed with
@@ -88,21 +88,25 @@ Cascade persistence - creating related entity in single request
 
 But let's imagine another example. Our application should support creation of the ``Order``. ``Order`` contains collection of ``OrderItem`` entities and ``OrderItem`` contains relation to ``Article`` and ``quantity`` property as a number of ordered articles. To create such structure with identifiers only we would need to create ``n + 1`` requests to the API, where ``n`` is the number of ordered articles. In such case usually much better solution is to create ``OrderItem`` together with ``Order`` entity using cascade persistence technique.
 
-For security reason it is not possible to use cascade persistence by default for all relations. To enable it for specific property it is needed to add annotation ``\SourceBroker\T3api\Annotation\ORM\Cascade`` as on example below.
+For security reason it is not possible to use cascade persistence by default for all relations. To enable it for specific property it is needed to add attribute ``\SourceBroker\T3api\Attribute\ORM\Cascade`` as on example below.
 
 .. code-block:: php
+
+   use SourceBroker\T3api\Attribute\ORM\Cascade;
 
    class Order extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
    {
        /**
         * @var \TYPO3\CMS\Extbase\Persistence\ObjectStorage<\Vendor\Ext\Domain\Model\OrderItem>
-        * @SourceBroker\T3api\Annotation\ORM\Cascade("persist")
         */
+       #[Cascade('persist')]
        protected $items = null;
    }
 
+The same in YAML: ``cascade`` option of the class, see :ref:`yaml-configuration`.
+
 .. note::
-   Extbase has its own ``Cascade`` annotation but unfortunately at current state it does not support ``persist`` functionality. The only supported method is ``remove``. That's why it is needed to use custom annotation.
+   Extbase has its own ``Cascade`` attribute but unfortunately at current state it does not support ``persist`` functionality. The only supported method is ``remove``. That's why it is needed to use custom attribute.
 
 After enabling cascade persistence for ``Order.items`` property it is possible to send nested objects which will be created in same API request handling. This is an example JSON structure which will create ``Order`` with 3 ``OrderItem`` objects inside. Each of them is related to another ``Article`` entity by passing uid inside of ``article`` property.
 

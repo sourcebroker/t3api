@@ -13,7 +13,7 @@ interface FilterInterface
     /**
      * Planned for the next major version (v6): a CollectionOperation parameter will be added here
      * (as in QueryModifierInterface::modifyQuery()), mirroring API Platform's filter contract
-     * where apply() receives the Operation. It cannot happen within 5.x — it would break every
+     * where apply() receives the Operation. It cannot happen within 5.x - it would break every
      * existing custom filter implementation.
      */
     public function filterProperty(

@@ -15,21 +15,19 @@ Configuration for distance filter looks a little bit different than for other bu
 
 .. code-block:: php
 
-    use SourceBroker\T3api\Annotation as T3api;
+    use SourceBroker\T3api\Attribute as T3api;
     use SourceBroker\T3api\Filter\DistanceFilter;
 
-    /**
-     * @T3api\ApiFilter(
-     *     DistanceFilter::class,
-     *     arguments={
-     *          "parameterName"="position",
-     *          "latProperty"="gpsLatitude",
-     *          "lngProperty"="gpsLongitude",
-     *          "radius"="100",
-     *          "unit"="km",
-     *     }
-     * )
-     */
+    #[T3api\ApiFilter(
+        DistanceFilter::class,
+        arguments: [
+            'parameterName' => 'position',
+            'latProperty' => 'gpsLatitude',
+            'lngProperty' => 'gpsLongitude',
+            'radius' => '100',
+            'unit' => 'km',
+        ],
+    )]
     class Item extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     {
     }

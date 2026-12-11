@@ -6,7 +6,7 @@ Handlers
 
 Serializer handlers take over (de)serialization of a value of given type. T3api delivers handlers for things which are common in TYPO3 but which plain JSON serialization can not handle well - files, processed images, links to records and typolinks.
 
-Some handlers are used automatically (based on the class of the value), others are activated by setting the ``type`` of a property or virtual property - with annotation from ``\SourceBroker\T3api\Annotation\Serializer\Type`` namespace or with ``type`` key in :ref:`YAML metadata <serialization_yaml-metadata>`.
+Some handlers are used automatically (based on the class of the value), others are activated by setting the ``type`` of a property or virtual property - with attribute from ``\SourceBroker\T3api\Attribute\Serializer\Type`` namespace or with ``type`` key in :ref:`YAML metadata <serialization_yaml-metadata>`.
 
 .. list-table::
    :header-rows: 1
@@ -20,22 +20,22 @@ Some handlers are used automatically (based on the class of the value), others a
        deserialization also ``File`` and its subclasses)
      - object with ``url``, ``uid`` and ``file`` data
    * - ``ImageHandler``
-     - ``@T3api\Serializer\Type\Image``, type ``Image<...>``
+     - ``#[T3api\Serializer\Type\Image]``, type ``Image<...>``
      - absolute URL of processed image
    * - ``RecordUriHandler``
-     - ``@T3api\Serializer\Type\RecordUri``, type ``RecordUri<...>``
+     - ``#[T3api\Serializer\Type\RecordUri('identifier')]``, type ``RecordUri<...>``
      - absolute URL of record (e.g. news detail page)
    * - ``TypolinkHandler``
-     - ``@T3api\Serializer\Type\Typolink``, type ``Typolink``
+     - ``#[T3api\Serializer\Type\Typolink]``, type ``Typolink``
      - absolute URL built from typolink value
    * - ``RteHandler``
-     - ``@T3api\Serializer\Type\Rte``, type ``Rte``
+     - ``#[T3api\Serializer\Type\Rte]``, type ``Rte``
      - HTML processed by ``lib.parseFunc_RTE``
    * - ``PasswordHashHandler``
-     - ``@T3api\Serializer\Type\PasswordHash``, type ``PasswordHash``
+     - ``#[T3api\Serializer\Type\PasswordHash]``, type ``PasswordHash``
      - on deserialization: hashed password; on serialization: ``null`` (stored hash with ``serialize=true``)
    * - ``CurrentFeUserHandler``
-     - ``@T3api\Serializer\Type\CurrentFeUser``
+     - ``#[T3api\Serializer\Type\CurrentFeUser(User::class)]``
      - see :ref:`use-cases_current-user-assignment`
 
 .. _serialization_handlers_file-reference:
@@ -87,14 +87,12 @@ Parameters (all optional; values are the same as in ``f:image`` ViewHelper, so `
 
 .. code-block:: php
 
-   use SourceBroker\T3api\Annotation as T3api;
+   use SourceBroker\T3api\Attribute as T3api;
 
    class News extends \GeorgRinger\News\Domain\Model\News
    {
-       /**
-        * @T3api\Serializer\VirtualProperty("imageThumbnail")
-        * @T3api\Serializer\Type\Image(width="380", height="250c")
-        */
+       #[T3api\Serializer\VirtualProperty('imageThumbnail')]
+       #[T3api\Serializer\Type\Image(width: '380', height: '250c')]
        public function getImageThumbnail(): ?FileReference
        {
            return $this->getFalMedia()->count() ? $this->getFalMedia()->toArray()[0] : null;
@@ -135,10 +133,8 @@ Returns absolute URL to the record, built with TYPO3 record link handler (``t3:/
 
 .. code-block:: php
 
-   /**
-    * @T3api\Serializer\VirtualProperty("singleUri")
-    * @T3api\Serializer\Type\RecordUri("tx_news")
-    */
+   #[T3api\Serializer\VirtualProperty('singleUri')]
+   #[T3api\Serializer\Type\RecordUri('tx_news')]
    public function getSingleUri(): string
    {
        return '';
@@ -168,9 +164,7 @@ Converts value of a typolink field (e.g. ``t3://page?uid=5``, ``https://example.
 
 .. code-block:: php
 
-   /**
-    * @T3api\Serializer\Type\Typolink
-    */
+   #[T3api\Serializer\Type\Typolink]
    protected string $link = '';
 
 .. code-block:: yaml
@@ -189,9 +183,7 @@ Processes the value with ``lib.parseFunc_RTE`` (as ``f:format.html`` does), so `
 
 .. code-block:: php
 
-   /**
-    * @T3api\Serializer\Type\Rte
-    */
+   #[T3api\Serializer\Type\Rte]
    protected string $bodytext = '';
 
 .. _serialization_handlers_password-hash:
@@ -203,18 +195,14 @@ Used in deserialization only - plain password sent in the payload is hashed with
 
 .. code-block:: php
 
-   /**
-    * @T3api\Serializer\Type\PasswordHash
-    */
+   #[T3api\Serializer\Type\PasswordHash]
    protected $password = '';
 
 On serialization ``null`` is returned, so the stored password hash is not included in API responses. If you need to read the hash (e.g. to migrate users to another system), enable it explicitly with ``serialize=true``:
 
 .. code-block:: php
 
-   /**
-    * @T3api\Serializer\Type\PasswordHash(serialize=true)
-    */
+   #[T3api\Serializer\Type\PasswordHash(serialize: true)]
    protected $password = '';
 
 or in :ref:`YAML metadata <serialization_yaml-metadata>`:
@@ -289,7 +277,7 @@ And use the type in YAML metadata:
          serialized_name: price
          type: "Price<'USD'>"
 
-To use the type as annotation, create a class implementing ``\SourceBroker\T3api\Annotation\Serializer\Type\TypeInterface`` (see ``\SourceBroker\T3api\Annotation\Serializer\Type\Image`` as an example) - ``getName()`` returns the type name and ``getParams()`` the list of parameters.
+To use the type as attribute, create a class implementing ``\SourceBroker\T3api\Attribute\Serializer\Type\TypeInterface``, mark it with ``#[\Attribute(\Attribute::TARGET_PROPERTY | \Attribute::TARGET_METHOD)]`` and give it a constructor with named parameters (see ``\SourceBroker\T3api\Attribute\Serializer\Type\Image`` as an example) - ``getName()`` returns the type name and ``getParams()`` the list of parameters.
 
 .. note::
 

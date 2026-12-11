@@ -16,7 +16,7 @@ jobs:
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
       - id: set-matrix
         # Single source of truth: .ddev/docker-compose.web.yaml (TYPO3_VERSIONS / TYPO3_VERSIONS_<v>_PHP).
         # Adding/removing a TYPO3 candidate version there is all that's needed - no workflow edits.
@@ -47,7 +47,7 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
       - name: Run tests
         uses: ddev/github-action-setup-ddev@v1
       - run: |

@@ -9,7 +9,7 @@ use JMS\Serializer\SerializationContext;
 use JMS\Serializer\Visitor\DeserializationVisitorInterface;
 use JMS\Serializer\Visitor\SerializationVisitorInterface;
 use PHPUnit\Framework\Attributes\Test;
-use SourceBroker\T3api\Annotation\Serializer\Type\PasswordHash;
+use SourceBroker\T3api\Attribute\Serializer\Type\PasswordHash;
 use SourceBroker\T3api\Serializer\Handler\PasswordHashHandler;
 use TYPO3\CMS\Core\Crypto\PasswordHashing\BcryptPasswordHash;
 use TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashFactory;
@@ -67,13 +67,13 @@ class PasswordHashHandlerTest extends UnitTestCase
     }
 
     #[Test]
-    public function annotationPassesSerializeParameterOnlyWhenEnabled(): void
+    public function attributePassesSerializeParameterOnlyWhenEnabled(): void
     {
-        $annotation = new PasswordHash();
-        self::assertSame([], $annotation->getParams());
+        $attribute = new PasswordHash();
+        self::assertSame([], $attribute->getParams());
 
-        $annotation->serialize = true;
-        self::assertSame([PasswordHashHandler::PARAM_SERIALIZE], $annotation->getParams());
+        $attribute->serialize = true;
+        self::assertSame([PasswordHashHandler::PARAM_SERIALIZE], $attribute->getParams());
     }
 
     #[Test]

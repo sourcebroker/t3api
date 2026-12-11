@@ -14,13 +14,13 @@ use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 /**
  * `ApiResource` is a concrete class, not an interface, but its constructor requires a real
- * `ApiResourceAnnotation` and builds routes for every operation via `AbstractOperation`, which in
+ * `ApiResource` attribute and builds routes for every operation via `AbstractOperation`, which in
  * turn needs `RouteService::getFullApiBasePath()` - unavailable without a bootstrapped TYPO3 site.
  * Every `ApiResource`/`OperationInterface` involved here is therefore a plain PHPUnit mock
  * (`createMock()`) with only the methods the validator actually calls stubbed
  * (`getOperations()`/`getEntity()` on the resource, `getKey()`/`isMethodGet()`/
  * `getResponseCacheSettings()`/`getCacheInvalidationSettings()` on each operation) - no real
- * operation, route, or annotation is ever constructed.
+ * operation, route, or attribute is ever constructed.
  */
 class ApiResourceConfigurationValidatorTest extends UnitTestCase
 {

@@ -1,6 +1,6 @@
 {
 	"name": "sourcebroker/t3api",
-	"description": "REST API for your TYPO3 project. Config with annotations, build in filtering, pagination, typolinks, image processing, serialization contexts, responses in Hydra/JSON-LD format.",
+	"description": "REST API for your TYPO3 project. Config with PHP attributes or YAML, build in filtering, pagination, typolinks, image processing, serialization contexts, responses in Hydra/JSON-LD format.",
 	"license": [
 		"GPL-2.0-or-later"
 	],
@@ -16,8 +16,7 @@
 		"ext-json": "*",
 		"ext-pdo": "*",
 		"ext-tokenizer": "*",
-		"doctrine/annotations": "^1.13.3 || ^2.0",
-		"jms/serializer": "^3.1",
+		"jms/serializer": "^3.30",
 		"phpdocumentor/reflection-docblock": "^5.2 || ^6.0",
 		"symfony/cache": "^6.4 || ^7.0",
 		"symfony/expression-language": "^6.4 || ^7.0",

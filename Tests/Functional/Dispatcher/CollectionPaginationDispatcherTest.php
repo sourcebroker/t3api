@@ -11,7 +11,7 @@ use SourceBroker\T3api\Exception\InvalidPaginationParameterException;
 /**
  * Full-cycle functional tests for collection pagination and query modifiers, run against the
  * dedicated `Product` fixture resource (300 records: uids 1-12 hand-crafted for the filter
- * scenarios — 3 categories, varied title lengths — and uids 13-300 generated volume for
+ * scenarios - 3 categories, varied title lengths - and uids 13-300 generated volume for
  * pagination and future load-oriented tests), in both query flavours:
  *
  * - a plain QOM query (no filter → no statement), and
@@ -107,7 +107,7 @@ class CollectionPaginationDispatcherTest extends AbstractDispatcherTestCase
      * `LENGTH(title) <= 6` keeps "Brie" (uid 2) and "Alfa" (uid 1) of the requested UIDs and
      * drops "Hazelnut" (uid 8) and "Grapefruit" (uid 7). Modifiers run in the alphabetical order of
      * their parameter names, so `maxTitleLength` runs after `fixedOrder` and must append its
-     * condition to the QueryBuilder statement left by the ordered-UIDs filter — and the count query
+     * condition to the QueryBuilder statement left by the ordered-UIDs filter - and the count query
      * behind totalItems must see that condition too.
      */
     #[Test]

@@ -4,33 +4,36 @@ declare(strict_types=1);
 
 namespace SourceBroker\T3api\Tests\Unit\Service;
 
-use Doctrine\Common\Annotations\AnnotationReader;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
-use SourceBroker\T3api\Annotation\Serializer\Groups;
-use SourceBroker\T3api\Annotation\Serializer\Type\Image;
-use SourceBroker\T3api\Annotation\Serializer\Type\RecordUri;
+use SourceBroker\T3api\Attribute\Serializer\Groups;
+use SourceBroker\T3api\Attribute\Serializer\MaxDepth;
+use SourceBroker\T3api\Attribute\Serializer\Type\Image;
+use SourceBroker\T3api\Attribute\Serializer\Type\RecordUri;
+use SourceBroker\T3api\Service\ApiConfigurationReader;
 use SourceBroker\T3api\Service\SerializerMetadataService;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Address;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Category;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Company;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\EmptyGroupsBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Group;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\MissingGroupsAttributeBook;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\MissingMaxDepthBook;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\MissingRecordUriVirtualPropertyBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Person;
+use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\SerializerAttributeBook;
 use SourceBroker\T3api\Tests\Unit\Fixtures\Domain\Model\Tag;
 use Symfony\Component\PropertyInfo\Type;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 class SerializerMetadataServiceTest extends UnitTestCase
 {
-    public static function getPropertyMetadataFromAnnotationsReturnsCorrectValueDataProvider(): array
+    public static function getPropertyMetadataFromConfigurationsReturnsCorrectValueDataProvider(): array
     {
         return [
             'Groups' => [
                 static function () {
-                    $groups = new Groups();
-                    $groups->groups = ['api_example_group_1234', 'api_another_example_group'];
-
-                    return [$groups];
+                    return [new Groups(['api_example_group_1234', 'api_another_example_group'])];
                 },
                 [
                     'groups' => [
@@ -64,10 +67,7 @@ class SerializerMetadataServiceTest extends UnitTestCase
             ],
             'Type - RecordUri' => [
                 static function () {
-                    $recordUri = new RecordUri();
-                    $recordUri->identifier = 'tx_example_identifier';
-
-                    return [$recordUri];
+                    return [new RecordUri('tx_example_identifier')];
                 },
                 [
                     'type' => 'RecordUri<\'tx_example_identifier\'>',
@@ -75,12 +75,7 @@ class SerializerMetadataServiceTest extends UnitTestCase
             ],
             'RecordUri with groups' => [
                 static function () {
-                    $recordUri = new RecordUri();
-                    $recordUri->identifier = 'tx_another_identifier';
-                    $groups = new Groups();
-                    $groups->groups = ['api_group_sample', 'api_group_sample_2'];
-
-                    return [$groups, $recordUri];
+                    return [new Groups(['api_group_sample', 'api_group_sample_2']), new RecordUri('tx_another_identifier')];
                 },
                 [
                     'type' => 'RecordUri<\'tx_another_identifier\'>',
@@ -94,20 +89,20 @@ class SerializerMetadataServiceTest extends UnitTestCase
     }
 
     /**
-     * @dataProvider getPropertyMetadataFromAnnotationsReturnsCorrectValueDataProvider
+     * @dataProvider getPropertyMetadataFromConfigurationsReturnsCorrectValueDataProvider
      * @test
      *
      * @throws \ReflectionException
      */
-    #[DataProvider('getPropertyMetadataFromAnnotationsReturnsCorrectValueDataProvider')]
+    #[DataProvider('getPropertyMetadataFromConfigurationsReturnsCorrectValueDataProvider')]
     #[Test]
-    public static function getPropertyMetadataFromAnnotationsReturnsCorrectValue(
-        callable $annotations,
+    public static function getPropertyMetadataFromConfigurationsReturnsCorrectValue(
+        callable $configurations,
         array $expectedResult
     ): void {
         self::assertEqualsCanonicalizing(
             $expectedResult,
-            self::callProtectedMethod('getPropertyMetadataFromAnnotations', [$annotations()])
+            self::callProtectedMethod('getPropertyMetadataFromConfigurations', [$configurations()])
         );
     }
 
@@ -336,7 +331,7 @@ class SerializerMetadataServiceTest extends UnitTestCase
                 'getProperties',
                 [
                     new \ReflectionClass($className),
-                    new AnnotationReader(),
+                    new ApiConfigurationReader(),
                 ]
             )
         );
@@ -445,9 +440,64 @@ class SerializerMetadataServiceTest extends UnitTestCase
                 'getVirtualProperties',
                 [
                     new \ReflectionClass($className),
-                    new AnnotationReader(),
+                    new ApiConfigurationReader(),
                 ]
             )
+        );
+    }
+
+    #[Test]
+    public function metadataIsReadFromAttributes(): void
+    {
+        $attributeMetadata = self::callProtectedMethod('getForClass', [new \ReflectionClass(SerializerAttributeBook::class)]);
+
+        self::assertSame(
+            [
+                'groups' => ['api_book', 'api_book_list'],
+                'serialized_name' => 'bookTitle',
+                'max_depth' => 2,
+                'type' => 'string',
+            ],
+            $attributeMetadata['properties']['title']
+        );
+        self::assertSame('detailUri', $attributeMetadata['virtual_properties']['getDetailUri']['name']);
+        self::assertSame('available', $attributeMetadata['virtual_properties']['isAvailable']['name']);
+    }
+
+    public static function missingRequiredValueThrowsExceptionDataProvider(): array
+    {
+        return [
+            'attribute of property' => [
+                MissingGroupsAttributeBook::class,
+                'Attribute `' . Groups::class . '` of `' . MissingGroupsAttributeBook::class . '::$title` is invalid: Too few arguments',
+            ],
+            'another attribute of property' => [
+                MissingMaxDepthBook::class,
+                'Attribute `' . MaxDepth::class . '` of `' . MissingMaxDepthBook::class . '::$category` is invalid: Too few arguments',
+            ],
+            'attribute of virtual property' => [
+                MissingRecordUriVirtualPropertyBook::class,
+                'Attribute `' . RecordUri::class . '` of `' . MissingRecordUriVirtualPropertyBook::class . '::getDetailUri()` is invalid: Too few arguments',
+            ],
+        ];
+    }
+
+    #[DataProvider('missingRequiredValueThrowsExceptionDataProvider')]
+    #[Test]
+    public function missingRequiredValueThrowsException(string $className, string $expectedMessage): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        self::callProtectedMethod('getForClass', [new \ReflectionClass($className)]);
+    }
+
+    #[Test]
+    public function emptyGroupsAreAllowed(): void
+    {
+        self::assertSame(
+            [],
+            self::callProtectedMethod('getForClass', [new \ReflectionClass(EmptyGroupsBook::class)])['properties']['title']['groups']
         );
     }
 

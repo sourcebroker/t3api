@@ -14,7 +14,7 @@ use TYPO3\CMS\Extbase\Persistence\QueryInterface;
 
 /**
  * Statement-based query modifier for functional tests applying an ordering WITH ties
- * (`ORDER BY category` — several products share a category), so that a subsequent ordered-UIDs
+ * (`ORDER BY category` - several products share a category), so that a subsequent ordered-UIDs
  * filter's FIELD() ranking observably acts as the tie-breaker within the category groups.
  */
 class CategoryOrderFilter extends AbstractFilter implements QueryModifierInterface

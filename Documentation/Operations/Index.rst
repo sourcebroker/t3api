@@ -13,7 +13,7 @@ Configuring operations
 ========================
 
 To configure operation for resource you need to pass ``collectionOperations`` or ``itemOperations`` parameters into
-``ApiResource`` annotation as on example below. Don't bother about the key of the operation for now. In our example
+``ApiResource`` attribute as on example below. Don't bother about the key of the operation for now. In our example
 we use ``get``, but you could use there any other string. The important part is the ``path``. This is the URL path
 for the endpoint, prefixed by the ``basePath`` from route enhancer (see more on :ref:`route-enhancer`).
 
@@ -22,22 +22,20 @@ when fetching single item.
 
 .. code-block:: php
 
-    use SourceBroker\T3api\Annotation\ApiResource;
+    use SourceBroker\T3api\Attribute\ApiResource;
 
-    /**
-     * @ApiResource(
-     *     collectionOperations={
-     *          "get"={
-     *              "path"="/items",
-     *          },
-     *     },
-     *     itemOperations={
-     *          "get"={
-     *              "path"="/items/{id}",
-     *          }
-     *     },
-     * )
-     */
+    #[ApiResource(
+        collectionOperations: [
+            'get' => [
+                'path' => '/items',
+            ],
+        ],
+        itemOperations: [
+            'get' => [
+                'path' => '/items/{id}',
+            ],
+        ],
+    )]
     class Item extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     {
     }
@@ -56,32 +54,30 @@ T3api supports all REST methods. Method of the operation is set with ``method`` 
 
 .. code-block:: php
 
-    /**
-     * @ApiResource(
-     *     collectionOperations={
-     *          "get"={
-     *              "path"="/items",
-     *          },
-     *          "post"={
-     *              "method"="POST",
-     *              "path"="/items",
-     *          },
-     *     },
-     *     itemOperations={
-     *          "get"={
-     *              "path"="/items/{id}",
-     *          },
-     *          "patch"={
-     *              "method"="PATCH",
-     *              "path"="/items/{id}",
-     *          },
-     *          "delete"={
-     *              "method"="DELETE",
-     *              "path"="/items/{id}",
-     *          },
-     *     },
-     * )
-     */
+    #[ApiResource(
+        collectionOperations: [
+            'get' => [
+                'path' => '/items',
+            ],
+            'post' => [
+                'method' => 'POST',
+                'path' => '/items',
+            ],
+        ],
+        itemOperations: [
+            'get' => [
+                'path' => '/items/{id}',
+            ],
+            'patch' => [
+                'method' => 'PATCH',
+                'path' => '/items/{id}',
+            ],
+            'delete' => [
+                'method' => 'DELETE',
+                'path' => '/items/{id}',
+            ],
+        ],
+    )]
 
 +--------------+-----------------+-------------------+--------------------------------------+
 | HTTP Method  | Operation type  | Example URL       | Purpose                              |
@@ -393,7 +389,7 @@ security reasons. You can easily manage properties returned from any endpoint us
 Main endpoint
 ================
 
-There is one special build-in endpoint which is not determined by ``@ApiResource`` annotation - Main endpoint.
+There is one special build-in endpoint which is not determined by ``ApiResource`` attribute - Main endpoint.
 It contains list of all available resources with the path of their main collection operation. It is useful for creating Postman requests collections
 or for frontend applications which avoids to use hardcoded path for the endpoints.
 Main endpoint is available under :ref:`base path <getting-started_base-path>` (default ``https://example.com/_api/``).

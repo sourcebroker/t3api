@@ -15,7 +15,7 @@ use TYPO3\CMS\Extbase\Persistence\QueryInterface;
 /**
  * Statement-based query modifier for functional tests contributing something other than an
  * ORDER BY: a WHERE condition the QOM constraint model cannot express (an SQL function applied
- * to a column) — `?maxTitleLength=10` keeps only records whose title is at most that long.
+ * to a column) - `?maxTitleLength=10` keeps only records whose title is at most that long.
  *
  * The state is kept per declaration, as the fixture resource declares this filter twice.
  */

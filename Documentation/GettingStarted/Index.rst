@@ -8,8 +8,9 @@ What does it do
 ================
 
 T3api provides a configurable and customizable REST API for Extbase models. API resources, their operations, filters
-and access rules are configured with annotations on the model class (or on a class extending a model of another
-extension, see :ref:`integration`), output of the models with annotations or YAML serializer metadata.
+and access rules are configured with PHP attributes on the model class (or on a class extending a model of another
+extension, see :ref:`integration`) or in :ref:`YAML files <yaml-configuration>`, output of the models with PHP
+attributes or YAML serializer metadata.
 
 Most configuration options follow `API Platform <https://api-platform.com>`__, so they are familiar to developers who
 know this framework.
@@ -83,27 +84,25 @@ Creating API resource
 ======================
 
 Next step is to make an API resource from our entity.
-To map Extbase model to API resource it is just needed to add ``@SourceBroker\T3api\Annotation\ApiResource`` annotation
+To map Extbase model to API resource it is just needed to add ``SourceBroker\T3api\Attribute\ApiResource`` attribute
 to our model class and define at least one :ref:`operation <operations>` (endpoint):
 
 .. code-block:: php
 
-    use SourceBroker\T3api\Annotation\ApiResource;
+    use SourceBroker\T3api\Attribute\ApiResource;
 
-    /**
-     * @ApiResource(
-     *     collectionOperations={
-     *          "get"={
-     *              "path"="/items",
-     *          },
-     *     },
-     *     itemOperations={
-     *          "get"={
-     *              "path"="/items/{id}",
-     *          }
-     *     },
-     * )
-     */
+    #[ApiResource(
+        collectionOperations: [
+            'get' => [
+                'path' => '/items',
+            ],
+        ],
+        itemOperations: [
+            'get' => [
+                'path' => '/items/{id}',
+            ],
+        ],
+    )]
     class Item extends \TYPO3\CMS\Extbase\DomainObject\AbstractEntity
     {
     }
@@ -120,6 +119,81 @@ After flushing caches the items are available under ``https://example.com/_api/i
     - Extends ``\TYPO3\CMS\Extbase\DomainObject\AbstractDomainObject``.
     - Is kept in path ``EXT:{extkey}/Classes/Domain/Model`` (can be changed, see :ref:`customization_api-resource-path`).
     - Exists in enabled extension.
+
+.. _getting-started_attributes:
+
+Attributes
+++++++++++
+
+``ApiResource``, ``ApiFilter``, ``ORM\Cascade`` and serializer metadata (``Serializer\Groups``,
+``Serializer\VirtualProperty``, ``Serializer\Type\Image`` and others) are PHP attributes of namespace
+``SourceBroker\T3api\Attribute``. Options are constructor arguments of the attributes.
+
+Filter class is the first argument of ``ApiFilter`` attribute, other options are named arguments. The attribute can be
+repeated:
+
+.. code-block:: php
+
+    #[ApiFilter(SearchFilter::class, properties: ['title' => 'partial'])]
+    #[ApiFilter(OrderFilter::class, properties: ['title', 'datetime'])]
+
+Required values are constructor arguments, e.g. ``Serializer\Groups(['api_item'])``, ``Serializer\MaxDepth(2)``,
+``Serializer\SerializedName('name')``, ``Serializer\Type\RecordUri('tx_news')`` and
+``Serializer\Type\CurrentFeUser(User::class)``. An attribute without them (e.g. ``#[Groups]``) results in an
+exception with the class and property or method where it is used.
+
+API resources can be also configured in YAML, see :ref:`yaml-configuration`, and serializer metadata in YAML, see
+:ref:`serialization`.
+
+.. _getting-started_migration-from-annotations:
+
+Upgrading from 5.x - migration from annotations
+-----------------------------------------------
+
+t3api 6.0 does not read Doctrine annotations (``@T3api\ApiResource``, ``@ApiFilter`` etc.) anymore and namespace
+``SourceBroker\T3api\Annotation`` is removed. Annotations can be changed to attributes with
+`Rector <https://getrector.com>`__:
+
+.. code-block:: php
+   :caption: rector.php
+
+   use Rector\Config\RectorConfig;
+   use Rector\Php80\Rector\Class_\AnnotationToAttributeRector;
+   use Rector\Php80\ValueObject\AnnotationToAttribute;
+   use Rector\Renaming\Rector\Name\RenameClassRector;
+
+   $classes = [
+       'ApiResource', 'ApiFilter', 'ORM\Cascade',
+       'Serializer\Exclude', 'Serializer\Groups', 'Serializer\MaxDepth', 'Serializer\ReadOnlyProperty',
+       'Serializer\SerializedName', 'Serializer\VirtualProperty',
+       'Serializer\Type\CurrentFeUser', 'Serializer\Type\Image', 'Serializer\Type\PasswordHash',
+       'Serializer\Type\RecordUri', 'Serializer\Type\Rte', 'Serializer\Type\Typolink',
+   ];
+
+   return RectorConfig::configure()
+       ->withPaths([__DIR__ . '/packages'])
+       ->withImportNames(importShortClasses: false, removeUnusedImports: true)
+       ->withConfiguredRule(AnnotationToAttributeRector::class, array_map(
+           static fn(string $class): AnnotationToAttribute => new AnnotationToAttribute(
+               'SourceBroker\T3api\Annotation\\' . $class,
+               'SourceBroker\T3api\Attribute\\' . $class
+           ),
+           $classes
+       ))
+       ->withConfiguredRule(RenameClassRector::class, array_combine(
+           array_map(static fn(string $class): string => 'SourceBroker\T3api\Annotation\\' . $class, $classes),
+           array_map(static fn(string $class): string => 'SourceBroker\T3api\Attribute\\' . $class, $classes)
+       ));
+
+Notes:
+
+- Rector skips annotations without arguments and with a namespace in the name, e.g. ``@T3api\Serializer\Type\Rte``.
+  Add parentheses before the migration: ``@T3api\Serializer\Type\Rte()``.
+- Rector writes attributes in one line, format them with your code style tool.
+- Classes of namespace ``SourceBroker\T3api\Annotation`` do not exist in t3api 6.0. Without ``withImportNames()``
+  Rector writes attributes with fully qualified class names and keeps imports of the removed classes.
+- Own serializer types have to implement ``SourceBroker\T3api\Attribute\Serializer\Type\TypeInterface`` and need
+  ``#[\Attribute]`` and a constructor with named parameters, see ``SourceBroker\T3api\Attribute\Serializer\Type\Image``.
 
 .. admonition:: Real examples. Run "ddev restart && ddev ci 14" and try those links below.
 

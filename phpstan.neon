@@ -13,6 +13,17 @@ parameters:
     - Tests
 
   ignoreErrors:
+    # Signature of JMS `DriverFactoryInterface`, package doctrine/annotations is optional
+    -
+      message: "#has invalid type Doctrine\\\\Common\\\\Annotations\\\\Reader#"
+      path: Classes/Serializer/Metadata/WithoutDefaultValuesDriverFactory.php
+      reportUnmatched: false
+
+    # Fixtures of attributes without required arguments
+    -
+      identifier: arguments.count
+      path: Tests/Unit/Fixtures/Domain/Model/Missing*.php
+
     # @todo This ignoreError can be removed when support for TYPO3 v12 is dropped
     -
       message: "#Parameter \\$beforePageCacheIdentifierIsHashedEvent of method SourceBroker\\\\T3api\\\\EventListener\\\\EnrichPageCacheIdentifierParametersEventListener::__invoke\\(\\) has invalid type TYPO3\\\\CMS\\\\Frontend\\\\Event\\\\BeforePageCacheIdentifierIsHashedEvent#"
